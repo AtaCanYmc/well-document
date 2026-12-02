@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/AtaCanYmc/well-document/compare/v1.8.0...v1.8.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **skill:** allow grouped and indirect Dependabot PRs in auto-merge ([fc5c561](https://github.com/AtaCanYmc/well-document/commit/fc5c561bd6976d15bd844f7807b98e53b97d8f84))
+
 ## [1.8.0](https://github.com/AtaCanYmc/well-document/compare/v1.7.0...v1.8.0) (2026-12-02)
 
 
