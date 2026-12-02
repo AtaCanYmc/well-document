@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/AtaCanYmc/well-document/compare/v1.7.0...v1.8.0) (2026-12-02)
+
+
+### Features
+
+* **skill:** add well-document-ci, audit, i18n, and release skills ([692bcce](https://github.com/AtaCanYmc/well-document/commit/692bcce554c1de61626adbbd345214a50c3284fa))
+* **skill:** approve owner PRs before auto-merge ([e385a13](https://github.com/AtaCanYmc/well-document/commit/e385a13aad188eb1b2ef38e0bfb965be9075d4f0))
+
 ## [1.7.0](https://github.com/AtaCanYmc/well-document/compare/v1.6.0...v1.7.0) (2026-11-27)
 
 
