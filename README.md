@@ -280,17 +280,21 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 │   ├── verify-anti-slop.py          # Standalone anti-slop and emoji hygiene scanner
 │   └── verify-grounding.py          # Standalone markdown relative link grounding validator
 ├── skills/
-│   └── well-document/
-│       ├── README.md                # Scoped subfolder documentation for the skill distribution
-│       ├── SKILL.md                 # Primary AI agent skill definition & instructions
-│       └── references/              # Knowledge bases loaded by the agent
-│           ├── anti-patterns.md     # Catalog of AI-slop documentation tells & fixes
-│           ├── archetypes.md        # Layout standards (CLI, Library, Web, ML, Embedded)
-│           ├── automation.md        # CI/CD, Dependabot, Release Please & Issue/PR templates
-│           ├── diagrams.md          # Technical Mermaid diagram standards & anti-slop rules
-│           ├── i18n.md              # Multi-lingual documentation anti-slop guidelines
-│           ├── licensing.md         # Open-source legal triage & dependency compatibility matrix
-│           └── slop-test.md         # 6-point pre-emit audit scorecard
+│   ├── well-document/
+│   │   ├── README.md                # Scoped subfolder documentation for the skill distribution
+│   │   ├── SKILL.md                 # Primary AI agent skill definition & instructions
+│   │   └── references/              # Knowledge bases loaded by the agent
+│   │       ├── anti-patterns.md     # Catalog of AI-slop documentation tells & fixes
+│   │       ├── archetypes.md        # Layout standards (CLI, Library, Web, ML, Embedded)
+│   │       ├── automation.md        # CI/CD, Dependabot, Release Please & Issue/PR templates
+│   │       ├── diagrams.md          # Technical Mermaid diagram standards & anti-slop rules
+│   │       ├── i18n.md              # Multi-lingual documentation anti-slop guidelines
+│   │       ├── licensing.md         # Open-source legal triage & dependency compatibility matrix
+│   │       └── slop-test.md         # 6-point pre-emit audit scorecard
+│   ├── well-document-audit/         # Read-only documentation & governance audit skill
+│   ├── well-document-ci/            # CI/CD, Dependabot & auto-merge optimization skill
+│   ├── well-document-i18n/          # Multilingual README & translation sync skill
+│   └── well-document-release/       # Release readiness & manifest version sync skill
 ├── install.ps1                      # Windows PowerShell / CMD installer
 ├── install.sh                       # Portable POSIX shell installer
 ├── docs/
