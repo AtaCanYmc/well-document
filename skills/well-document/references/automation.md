@@ -608,8 +608,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == github.repository_owner && !github.event.pull_request.draft
     steps:
-      - name: Enable Auto-Merge for Owner PR
-        run: gh pr merge --auto --squash "$PR_URL"
+      - name: Approve and Enable Auto-Merge for Owner PR
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
