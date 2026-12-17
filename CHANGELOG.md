@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/AtaCanYmc/well-document/compare/v1.8.1...v1.9.0) (2026-12-17)
+
+
+### Features
+
+* **claude:** add plugin marketplace manifest and update plugin config ([13a0c3d](https://github.com/AtaCanYmc/well-document/commit/13a0c3d38e2baf71af4458c9af4e1eae67494b18))
+
 ## [1.8.1](https://github.com/AtaCanYmc/well-document/compare/v1.8.0...v1.8.1) (2026-12-02)
 
 
