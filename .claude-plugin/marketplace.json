@@ -1,0 +1,35 @@
+{
+  "name": "well-document",
+  "owner": {
+    "name": "AtaCanYmc",
+    "url": "https://github.com/AtaCanYmc"
+  },
+  "metadata": {
+    "description": "Anti-AI-slop repository governance and documentation skill for AI coding assistants.",
+    "version": "1.8.1"
+  },
+  "plugins": [
+    {
+      "name": "well-document",
+      "source": "./",
+      "description": "Anti-AI-slop repository governance and documentation skill for AI coding assistants.",
+      "version": "1.8.1",
+      "author": {
+        "name": "AtaCanYmc",
+        "url": "https://github.com/AtaCanYmc"
+      },
+      "homepage": "https://github.com/AtaCanYmc/well-document",
+      "repository": "https://github.com/AtaCanYmc/well-document",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "documentation",
+        "governance",
+        "anti-slop",
+        "readme",
+        "agent-skill",
+        "claude-code"
+      ]
+    }
+  ]
+}

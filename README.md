@@ -34,6 +34,7 @@ Unlike generic boilerplate scripts or AI generators that produce emoji vomit and
   - [Option 2: One-Line POSIX Installer](#option-2-one-line-posix-installer-macos--linux)
   - [Option 3: PowerShell Installer (Windows)](#option-3-powershell-installer-windows-powershell--cmd)
   - [Option 4: Manual Configuration](#option-4-manual-agent-configuration)
+  - [Option 5: Claude Code Plugin Marketplace](#option-5-claude-code-plugin-marketplace)
   - [Updating](#updating)
 - [Quick Start & Usage Scenarios](#quick-start--usage-scenarios)
 - [Repository Structure](#repository-structure)
@@ -185,6 +186,21 @@ export CODEX_INSTRUCTION_PATH="$HOME/.codex/skills/well-document/SKILL.md"
 
 ---
 
+### Option 5: Claude Code Plugin Marketplace
+
+Install `well-document` directly inside Claude Code as a plugin from this repository's marketplace manifest:
+
+```text
+# One-step install (Claude Code 2.1.275+)
+/plugin install well-document --marketplace AtaCanYmc/well-document
+
+# Or register the marketplace first, then install
+/plugin marketplace add AtaCanYmc/well-document
+/plugin install well-document@well-document
+```
+
+---
+
 ### Updating
 
 Rerun the installer or update command corresponding to your installation method:
@@ -201,6 +217,9 @@ irm https://raw.githubusercontent.com/AtaCanYmc/well-document/main/install.ps1 |
 
 # Manual Git clone (Antigravity example)
 git -C ~/.gemini/antigravity/skills/well-document pull
+
+# Claude Code plugin
+# Run inside Claude Code: /plugin update well-document@well-document
 ```
 
 ---
@@ -266,7 +285,7 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 │       ├── owner-auto-merge.yml     # Automated squash merge for repository owner PRs
 │       ├── release-please.yml       # Automated CHANGELOG & semantic versioning releases
 │       └── well-document-gate.yml   # Reusable anti-slop and governance gate workflow
-├── .claude-plugin/                  # Claude Code plugin manifest
+├── .claude-plugin/                  # Claude Code plugin & marketplace manifests
 ├── .cursor-plugin/                  # Cursor plugin manifest
 ├── .editorconfig                    # Universal IDE & editor formatting rules
 ├── .gitattributes                  # Git line-ending normalization & export filters
