@@ -4,6 +4,7 @@ description: >
   Audit, scaffold, and optimize GitHub Actions CI, Dependabot, auto-merge,
   Release Please, and pre-commit automation workflows. Use for /well-document-ci
   or when asked to optimize CI and repository automation.
+version: 1.9.0 # x-release-please-version
 ---
 
 # well-document-ci
@@ -28,4 +29,7 @@ Audit and optimize a repository's CI/CD and maintenance automation.
 
 4. **Verify**:
    - Confirm YAML syntax is valid and no duplicate or conflicting workflows remain.
+   - Reject `python3 -c` blocks with indented multi-line scripts in `run:` steps. YAML keeps the relative indentation and Python raises `IndentationError`. Call a script file instead.
+   - Reject `.pre-commit-hooks.yaml` entries with `language: python` when the hook repository has no `pyproject.toml` or `setup.py`. Use `language: script`.
+   - When `release-please-config.json` exists, run `python3 ../well-document/scripts/check-versions.py` and include its output.
    - Summarize exact files created/updated and any required GitHub repository settings (e.g., **Allow auto-merge**, **Allow GitHub Actions to create and approve pull requests**).

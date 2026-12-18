@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "package-name": "well-document",
+      "changelog-path": "CHANGELOG.md",
+      "include-component-in-tag": false,
+      "extra-files": [
+        { "type": "json", "path": "package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.metadata.version" },
+        { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.plugins[0].version" },
+        { "type": "json", "path": ".cursor-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "generic", "path": "skills/well-document/SKILL.md" },
+        { "type": "generic", "path": "skills/well-document-audit/SKILL.md" },
+        { "type": "generic", "path": "skills/well-document-ci/SKILL.md" },
+        { "type": "generic", "path": "skills/well-document-i18n/SKILL.md" },
+        { "type": "generic", "path": "skills/well-document-release/SKILL.md" }
+      ]
+    }
+  }
+}
