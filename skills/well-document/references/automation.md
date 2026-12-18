@@ -171,7 +171,7 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           config-file: release-please-config.json
@@ -227,6 +227,7 @@ Initialize `.release-please-manifest.json` with the latest Git release tag (with
 1. **Zero Hardcoded Drift**: For non-JSON/TOML files tracked with `"type": "generic"` (such as `SKILL.md`, `README.md` version badges, or shell constants), place an inline `# x-release-please-version` marker on the version line so Release Please updates it automatically.
 2. **Tag Alignment**: Before scaffolding `.release-please-manifest.json`, check `git tag --sort=-v:refname | head -n 1` and seed the manifest with the actual latest tag.
 3. **Matching `release-type`**: Set `release-type` to match the primary ecosystem (`node`, `python`, `rust`, `go`, or `simple`) and keep secondary manifests in `extra-files`.
+4. **Drift Gate in CI**: Add a CI step that runs `python3 scripts/check-versions.py`. It reads `release-please-config.json`, resolves each `json` extra-file `jsonpath` and each `generic` marker line, and fails when any value differs from `.release-please-manifest.json`. This catches hand-edited manifests between releases.
 
 ---
 
@@ -545,43 +546,18 @@ Scaffold `.github/CODEOWNERS`:
 
 ## 11. Internal Documentation Link Validation (CI)
 
-Prevent broken markdown links and dead relative anchors from decaying repository documentation over time.
+Prevent broken markdown links and dead heading anchors from decaying repository documentation over time.
 
-Add to `.github/workflows/ci.yml`:
+Do not inline a link checker with `python3 -c`. YAML block scalars keep the relative indentation of the script, which raises `IndentationError` at runtime. Call the bundled validator instead. It checks relative links, images, reference definitions, HTML `src`/`href` attributes, and `#anchor` fragments against real headings.
+
+When the target repository vendors `scripts/verify-grounding.py`, add to `.github/workflows/ci.yml`:
 
 ```yaml
       - name: Validate Internal Documentation Links
-        run: |
-          python3 -c '
-          import re, glob, os
-
-          def check_file(f):
-              content = open(f, encoding="utf-8").read()
-              # Strip code fences and inline spans to avoid false matches
-              content = re.sub(r"```[\s\S]*?```", "", content)
-              content = re.sub(r"`[^`]*`", "", content)
-              links = re.findall(r"\[.*?\]\((?!https?://|mailto:)(.*?)(?:#.*)?\)", content)
-              broken = []
-              for link in links:
-                  link = link.strip()
-                  if not link or link.startswith("#"): continue
-                  target = os.path.normpath(os.path.join(os.path.dirname(f), link))
-                  if not os.path.exists(target):
-                      broken.append(f"{f} -> {link} (resolved: {target})")
-              return broken
-
-          all_broken = []
-          for f in glob.glob("**/*.md", recursive=True):
-              all_broken.extend(check_file(f))
-
-          if all_broken:
-              print("Error: Broken internal documentation links detected:")
-              for b in all_broken:
-                  print("  -", b)
-              exit(1)
-          print("Internal documentation links verified.")
-          '
+        run: python3 scripts/verify-grounding.py . --format github
 ```
+
+When it does not vendor the script, prefer the reusable gate in section 14, which fetches the validator at a pinned ref.
 
 ---
 
@@ -671,120 +647,62 @@ jobs:
 
 ---
 
-## 13. Reusable Governance Gate (`.github/workflows/well-document-gate.yml`)
+## 14. Reusable Governance Gate (`.github/workflows/well-document-gate.yml`)
 
-Repositories adopting `well-document` can centralize anti-slop verification into a reusable GitHub Actions workflow. This enables downstream repositories to inherit governance checks via a clean caller job.
-
-### Reusable Workflow Definition
-```yaml
-name: Well Document Governance Gate
-
-on:
-  workflow_call:
-    inputs:
-      check_governance:
-        description: "Verify essential governance files"
-        required: false
-        type: boolean
-        default: true
-      check_slop:
-        description: "Enforce anti-AI-slop rules"
-        required: false
-        type: boolean
-        default: true
-      check_links:
-        description: "Validate internal markdown relative links"
-        required: false
-        type: boolean
-        default: true
-      readme_path:
-        description: "Path to root README file"
-        required: false
-        type: string
-        default: "README.md"
-
-jobs:
-  gate:
-    name: Anti-Slop & Governance Gate
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Verify Essential Governance Files
-        if: ${{ inputs.check_governance }}
-        run: |
-          for f in "${{ inputs.readme_path }}" LICENSE CONTRIBUTING.md SECURITY.md ROADMAP.md; do
-            if [ ! -f "$f" ]; then
-              echo "::error file=$f::Missing required governance file: $f"
-              exit 1
-            fi
-          done
-
-      - name: Run Anti-AI-Slop Linter
-        if: ${{ inputs.check_slop }}
-        run: |
-          README_FILE="${{ inputs.readme_path }}"
-          FORBIDDEN="seamlessly|blazingly fast|cutting-edge|revolutionary|comprehensive and robust|effortlessly"
-          SLOP_MATCHES=$(grep -E -i "$FORBIDDEN" "$README_FILE" | grep -v -E "Strips meaningless|Zero Buzzword" || true)
-          if [ -n "$SLOP_MATCHES" ]; then
-            echo "::error file=$README_FILE::Forbidden marketing buzzwords found in documentation"
-            exit 1
-          fi
-          if grep -q "—" "$README_FILE"; then
-            echo "::error file=$README_FILE::Forbidden long dash (em-dash) detected"
-            exit 1
-          fi
-
-      - name: Validate Codebase Grounding & Links
-        if: ${{ inputs.check_links }}
-        run: |
-          python3 -c '
-          import re, glob, os, sys
-          broken = []
-          for f in glob.glob("**/*.md", recursive=True):
-              content = re.sub(r"```[\s\S]*?```", "", open(f, encoding="utf-8").read())
-              content = re.sub(r"`[^`]*`", "", content)
-              for link in re.findall(r"\[.*?\]\((?!https?://|mailto:)(.*?)(?:#.*)?\)", content):
-                  link = link.strip().split("?")[0]
-                  if not link or link.startswith("#"): continue
-                  target = os.path.normpath(os.path.join(os.path.dirname(f), link))
-                  if not os.path.exists(target):
-                      broken.append(f"{f} -> {link}")
-          if broken:
-              print("Broken links detected:", broken, file=sys.stderr)
-              sys.exit(1)
-          '
-```
+Repositories adopting `well-document` can inherit anti-slop, link, anchor, and version checks from the reusable workflow published in `AtaCanYmc/well-document`. Do not copy the workflow into the target repository. Scaffold only the caller job.
 
 ### Caller Workflow Example
 ```yaml
+name: Documentation Governance
+
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '.github/**'
+
+permissions:
+  contents: read
+
 jobs:
   governance:
     uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    with:
+      paths: "README.md docs"
+      tooling_ref: "main"
 ```
+
+### Input Selection Rules
+
+- Set `check_versions: true` only when `release-please-config.json` exists.
+- Set `strict: true` only after the existing documentation passes in non-strict mode, so adoption does not start with a red pipeline.
+- Narrow `governance_files` when the user declined `ROADMAP.md` or another default file during `init`.
+- Pin both the `uses:` ref and `tooling_ref` to the same release tag for reproducible results.
 
 ---
 
-## 14. Pre-Commit Hook Integration (`.pre-commit-hooks.yaml`)
+## 15. Pre-Commit Hook Integration (`.pre-commit-hooks.yaml`)
 
 To catch ungrounded paths and anti-slop violations before commit creation, repositories can expose hooks compatible with the `pre-commit` framework.
 
 ### Hook Manifest (`.pre-commit-hooks.yaml`)
+
+Use `language: script` for stdlib-only Python scripts. `language: python` makes `pre-commit` run `pip install .` on the hook repository, which fails without `pyproject.toml` or `setup.py`. Script entries must be executable (`chmod +x`) and start with a `#!/usr/bin/env python3` shebang.
+
 ```yaml
 - id: well-document-grounding
   name: Verify Codebase Grounding
-  description: Verifies that relative links and file paths in staged markdown files physically exist on disk.
+  description: Verifies that relative links, images, and heading anchors in Markdown files resolve on disk.
   entry: scripts/verify-grounding.py
-  language: python
+  language: script
   types: [markdown]
   pass_filenames: true
 
 - id: well-document-anti-slop
   name: Anti-AI-Slop Linter
-  description: Scans staged documentation for forbidden marketing buzzwords, em-dashes, and unapproved emojis.
+  description: Scans Markdown for banned buzzwords, unverified claims, long dashes, and emoji clutter.
   entry: scripts/verify-anti-slop.py
-  language: python
+  language: script
   types: [markdown]
   pass_filenames: true
 ```
@@ -793,7 +711,7 @@ To catch ungrounded paths and anti-slop violations before commit creation, repos
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: v1.3.0
+    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
     hooks:
       - id: well-document-grounding
       - id: well-document-anti-slop

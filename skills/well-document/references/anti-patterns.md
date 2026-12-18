@@ -2,6 +2,8 @@
 
 This document categorizes common "AI slop" patterns found in repository documentation and defines mandatory remediations.
 
+<!-- well-document-disable: this file quotes banned patterns on purpose -->
+
 ---
 
 ## 1. Excessive and Playful Emojis
