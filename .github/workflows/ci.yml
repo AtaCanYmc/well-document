@@ -6,26 +6,99 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate-scripts:
-    name: Validate Scripts & Tools
+  test:
+    name: Tooling Tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [ "3.9", "3.11", "3.13" ]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Validate Shell Script Syntax
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Compile Scripts
+        run: python -m py_compile scripts/*.py tests/*.py
+
+      - name: Run Unit Tests
+        run: python -m unittest discover -s tests -v
+
+  validate:
+    name: Installers, Manifests & Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Lint Shell Scripts
         run: |
-          for f in $(find . -name "*.sh" -not -path "*/.*"); do
-            echo "Checking syntax: $f"
-            sh -n "$f"
+          sh -n install.sh
+          shellcheck install.sh
+
+      - name: Validate JSON Manifests
+        run: |
+          for f in package.json plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json \
+                   .cursor-plugin/plugin.json release-please-config.json .release-please-manifest.json; do
+            python3 -m json.tool "$f" > /dev/null && echo "valid: $f"
           done
 
-      - name: Test Grounding & Anti-Slop Tooling
+      - name: Check Release Version Sync
+        run: python3 scripts/check-versions.py
+
+      - name: Smoke Test POSIX Installer
         run: |
-          python3 scripts/verify-grounding.py
-          python3 scripts/verify-anti-slop.py
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME/.claude"
+          sh install.sh
+          for s in well-document well-document-audit well-document-ci well-document-i18n well-document-release; do
+            test -f "$HOME/.claude/skills/$s/SKILL.md" || { echo "::error::missing $s"; exit 1; }
+          done
+          test -f "$HOME/.claude/skills/well-document/scripts/verify-anti-slop.py"
+          test -f "$HOME/.claude/skills/well-document/references/slop-test.md"
+
+      - name: Check Translation Parity
+        run: python3 scripts/sync-i18n.py --source README.md --target docs/translations/README.tr.md --lang tr --audit
+
+  windows-installer:
+    name: PowerShell Installer Smoke Test
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Install into Temporary Profile
+        shell: pwsh
+        run: |
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP "home"
+          New-Item -ItemType Directory -Path (Join-Path $env:USERPROFILE ".claude") -Force | Out-Null
+          ./install.ps1 -Claude
+          $skills = Join-Path $env:USERPROFILE ".claude\skills"
+          foreach ($s in "well-document", "well-document-audit", "well-document-ci", "well-document-i18n", "well-document-release") {
+            if (-not (Test-Path (Join-Path $skills "$s\SKILL.md"))) { throw "missing $s" }
+          }
+          if (-not (Test-Path (Join-Path $skills "well-document\scripts\verify-anti-slop.py"))) { throw "missing scripts" }
 
   governance-gate:
     name: Reusable Governance Gate
     uses: ./.github/workflows/well-document-gate.yml
+    with:
+      tooling_source: local
+      paths: "README.md CONTRIBUTING.md SECURITY.md ROADMAP.md docs skills"
+      check_versions: true
+      strict: true
