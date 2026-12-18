@@ -29,6 +29,6 @@
     <text x="172" y="22" font-family="ui-monospace, monospace" font-size="13" font-weight="500" fill="#a5b4fc">DETERMINISTIC</text>
 
     <rect x="322" y="0" width="160" height="34" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-    <text x="338" y="22" font-family="ui-monospace, monospace" font-size="13" font-weight="500" fill="#34d399">PRODUCTION-READY</text>
+    <text x="338" y="22" font-family="ui-monospace, monospace" font-size="13" font-weight="500" fill="#34d399">GROUNDED LINKS</text>
   </g>
 </svg>
