@@ -1,15 +1,26 @@
+# Hooks run the stdlib-only scripts directly (language: script), so no Python
+# packaging is required. A python3 interpreter must be on PATH.
+
 - id: well-document-grounding
   name: Verify Codebase Grounding
-  description: Verifies that relative links and file paths in staged markdown files physically exist on disk.
+  description: Verifies that relative links, images, and heading anchors in Markdown files resolve on disk.
   entry: scripts/verify-grounding.py
-  language: python
+  language: script
   types: [markdown]
   pass_filenames: true
 
 - id: well-document-anti-slop
   name: Anti-AI-Slop Linter
-  description: Scans staged documentation for forbidden marketing buzzwords, em-dashes, and unapproved emojis.
+  description: Scans Markdown for banned buzzwords, unverified claims, long dashes, and emoji clutter.
   entry: scripts/verify-anti-slop.py
-  language: python
+  language: script
   types: [markdown]
   pass_filenames: true
+
+- id: well-document-versions
+  name: Release Version Sync
+  description: Fails when a file registered in release-please-config.json extra-files drifts from the manifest version.
+  entry: scripts/check-versions.py
+  language: script
+  files: '(^|/)(release-please-config\.json|\.release-please-manifest\.json|[^/]+\.json|SKILL\.md)$'
+  pass_filenames: false
