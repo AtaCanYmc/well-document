@@ -127,7 +127,13 @@ Standard candidate assets:
 
 ### Step 3: Auxiliary Command Routes (`preview`, `i18n`, `recipes`)
 
-Resolve bundled Python scripts relative to the skill installation directory if they do not exist in the target repository.
+Resolve bundled Python scripts in this order, and use the first location that contains them:
+
+1. `scripts/` in the target repository.
+2. `<skill-dir>/scripts/`, written by `install.sh` and `install.ps1`.
+3. `${CLAUDE_PLUGIN_ROOT}/scripts/`, when installed as a Claude Code plugin.
+
+The Skills CLI (`npx skills add`) copies only the skill directories, without scripts. When no location has them, say so and apply the checks manually.
 
 - **`well-document preview <file>`**: Execute `python3 <skill-dir>/scripts/preview.py <file>` to render the terminal preview and 6-gate audit scorecard. If Python or the script is unavailable, run the 6-gate scorecard manually using [`references/slop-test.md`](references/slop-test.md).
 - **`well-document i18n <action>`**: Load [`references/i18n.md`](references/i18n.md) before translating or auditing. Run `python3 <skill-dir>/scripts/sync-i18n.py` to scaffold translation templates with verbatim code blocks or audit structural parity against the source file.

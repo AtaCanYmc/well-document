@@ -68,3 +68,5 @@ This roadmap outlines the planned development phases, feature releases, and arch
 - [ ] PSScriptAnalyzer lint for `install.ps1`.
 - [ ] Python packaging (`pyproject.toml`) exposing the linters as console commands for `pipx`.
 - [ ] Translation parity checks for every file under `docs/translations/`, discovered automatically.
+- [ ] Bundle `scripts/` inside `skills/well-document/` so Skills CLI installs include the linters.
+- [ ] Align installer targets with current agent paths: `~/.agents/skills/` for Codex and the Antigravity directory confirmed by its documentation.

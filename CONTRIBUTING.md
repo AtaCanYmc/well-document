@@ -68,6 +68,19 @@ Do not edit version numbers by hand. Release Please bumps every file listed in `
 
 ---
 
+## Changing Rules and Skills
+
+Several rules and lists live in more than one file. Change every copy in the same pull request, or the agent and the linters will disagree.
+
+| Change | Update together |
+| :--- | :--- |
+| Add or remove a banned word | Rule 3 in `skills/well-document/SKILL.md`, `ERROR_BUZZWORDS` or `WARNING_BUZZWORDS` in `scripts/verify-anti-slop.py`, `skills/well-document/references/anti-patterns.md`, and a case in `tests/test_verify_anti_slop.py` |
+| Add a skill | A `skills/well-document-<name>/SKILL.md` with a `version:` line carrying the release marker, a `generic` entry in `release-please-config.json`, the Skills table in `README.md` and `docs/translations/README.tr.md`, and `docs/example-usages.md`. The installers discover `skills/well-document-*/` automatically. |
+| Add a script | `scripts/<name>.py` with a shebang and executable bit, tests in `tests/`, the linter table in `README.md` and its translation, and `docs/recipes.md` |
+| Change a README heading or code block | The same heading level and an identical code block in every file under `docs/translations/`. CI runs the parity audit. |
+
+---
+
 ## Review & Pull Request Checklist
 
 Before opening a Pull Request:
