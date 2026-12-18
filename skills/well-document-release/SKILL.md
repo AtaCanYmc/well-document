@@ -4,7 +4,7 @@ description: >
   Verify version synchronization across manifests, CHANGELOG.md, and
   release-please configuration before cutting a release. Use for
   /well-document-release or "check release readiness".
-version: 1.9.0 # x-release-please-version
+version: 1.10.0 # x-release-please-version
 ---
 
 # well-document-release

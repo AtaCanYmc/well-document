@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.10.0](https://github.com/AtaCanYmc/well-document/compare/v1.9.0...v1.10.0) (2026-12-18)
+
+
+### Features
+
+* **scripts:** add severity model, anchor checks and team rules ([7879816](https://github.com/AtaCanYmc/well-document/commit/7879816d4c318afe9400f22ee818be0e5b67daab))
+* verified tooling, release version sync, and installer fixes ([3b55a6c](https://github.com/AtaCanYmc/well-document/commit/3b55a6cf85d763b650e33b9a4954c6219d8474ad))
+
+
+### Bug Fixes
+
+* **ci:** fetch linters in reusable gate and harden CI ([a19a908](https://github.com/AtaCanYmc/well-document/commit/a19a90881e37aa5748493aa566bd9e1cff4550f0))
+* **ci:** install matrix Pythons with uv ([b5baf5b](https://github.com/AtaCanYmc/well-document/commit/b5baf5bbfa164ddcf1a4a51cc54d194a51b6d456))
+* **hooks:** run pre-commit hooks as language script ([f4f0881](https://github.com/AtaCanYmc/well-document/commit/f4f0881113646b771a90b8627d645cbaabe9529d))
+* **install:** install companion skills and bundled scripts ([d505a68](https://github.com/AtaCanYmc/well-document/commit/d505a6834890de25e61d02ea9762fa65e034723c))
+* **release:** adopt manifest mode and sync all manifests to 1.9.0 ([0e359b3](https://github.com/AtaCanYmc/well-document/commit/0e359b3d9dfc08c69dde35738284d257dd50c57f))
+
 ## [1.9.0](https://github.com/AtaCanYmc/well-document/compare/v1.8.1...v1.9.0) (2026-12-17)
 
 
