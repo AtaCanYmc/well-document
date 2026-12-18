@@ -45,12 +45,35 @@ We enforce [Conventional Commits (v1.0.0)](https://www.conventionalcommits.org/)
 
 ---
 
+## Local Development
+
+The tooling in `scripts/` uses only the Python standard library (3.8+). No install step is required. Run the same checks as CI before pushing:
+
+```bash
+# Unit tests for every script
+python3 -m unittest discover -s tests -v
+
+# Lint the repository's own documentation (CHANGELOG.md is generated and excluded)
+python3 scripts/verify-anti-slop.py README.md CONTRIBUTING.md SECURITY.md ROADMAP.md docs skills --strict
+python3 scripts/verify-grounding.py .
+
+# Confirm every manifest carries the version in .release-please-manifest.json
+python3 scripts/check-versions.py
+
+# Confirm the Turkish translation is structurally aligned
+python3 scripts/sync-i18n.py --source README.md --target docs/translations/README.tr.md --lang tr --audit
+```
+
+Do not edit version numbers by hand. Release Please bumps every file listed in `release-please-config.json`. When you add a new version-bearing file, register it under `extra-files` in the same pull request.
+
+---
+
 ## Review & Pull Request Checklist
 
 Before opening a Pull Request:
 1. Ensure your edits conform to the anti-AI-slop rules in `skills/well-document/references/anti-patterns.md`.
 2. Run the pre-emit verification scorecard (`skills/well-document/references/slop-test.md`). All 6 gates must score **4 or 5**.
-3. Do not introduce frivolous emojis or buzzwords (*"seamless"*, *"blazingly fast"*).
+3. Do not introduce frivolous emojis or buzzwords (*"seamless"*, *"blazingly fast"*). <!-- well-document-ignore-line -->
 4. Verify that any code snippets in `docs/` or `skills/well-document/references/` are syntactically valid and copy-paste executable.
 
 ---

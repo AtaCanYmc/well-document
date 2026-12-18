@@ -1,7 +1,7 @@
 ---
 name: well-document
 description: "Anti-AI-slop repository governance and documentation skill for AI coding assistants. Audits, structures, and generates professional, production-grade GitHub repository files (README, CONTRIBUTING, SECURITY, LICENSE, ROADMAP, recipes) with zero buzzword filler."
-version: 1.3.0
+version: 1.9.0 # x-release-please-version
 ---
 
 # well-document
@@ -29,6 +29,8 @@ A repository governance and documentation skill for AI coding assistants. Turns 
 
 ## Core Philosophy: Anti-AI Slop for Documentation
 
+<!-- well-document-disable -->
+
 AI-generated documentation is instantly recognizable by common tells: rocket emojis, "comprehensive and robust", "cutting-edge architecture", empty feature tables, and placeholder URLs that lead nowhere. `well-document` strictly forbids this.
 
 ### Non-Negotiable Rules
@@ -36,6 +38,9 @@ AI-generated documentation is instantly recognizable by common tells: rocket emo
 1. **Zero Emoji Vomit**: Emojis are strictly banned from body copy. A single neutral icon may appear next to top-level section headers only if it serves functional visual parsing. Never use `:rocket:`, `:fire:`, `:sparkles:`, or `:tada:` in technical docs.
 2. **No Fabricated Metrics or Social Proof**: Never invent statistics such as *"99.9% uptime"* or *"trusted by 10,000 developers"*. If benchmarks do not exist in the code, omit the benchmark section and provide reproduction commands instead.
 3. **No Fluff Adjectives**: Eliminate *effortless, seamless, revolutionary, blazingly fast, cutting-edge, robust, comprehensive, ultimate, elegant, battle-tested*. State the technical mechanics plainly.
+
+<!-- well-document-enable -->
+
 4. **Actionable Quick Start**: Every code block in Quick Start must be copy-paste executable against the actual repository tree. If a command requires environment variables, name them explicitly and reference `.env.example`.
 5. **Architectural Grounding**: Every directory listed in the file tree must physically exist in the repository. Never emit speculative or generic directory trees.
 6. **Secret & Credential Hygiene**: Never copy real API keys, tokens, passwords, private endpoints, or internal IP addresses from local `.env` or config files into documentation or `.env.example`. Always emit sanitized placeholder values.
@@ -130,7 +135,17 @@ Resolve bundled Python scripts relative to the skill installation directory if t
 
 ### Step 4: Self-Critique & Pre-Emit Verification
 
-Score all generated or modified documentation against the 6 gates in [`references/slop-test.md`](references/slop-test.md):
+First run the deterministic checks on every file you generated or modified, when `python3` is available. Resolve `<skill-dir>/scripts/` as in Step 3:
+
+```bash
+python3 <skill-dir>/scripts/verify-anti-slop.py <files> --strict
+python3 <skill-dir>/scripts/verify-grounding.py <files>
+python3 <skill-dir>/scripts/check-versions.py   # only when release-please-config.json exists
+```
+
+Fix every reported finding before emitting. Script output overrides self-assessment: a gate cannot score 4 or 5 while its script reports errors. When a file must quote a banned term, add `<!-- well-document-ignore-line -->` to that line rather than weakening the rule.
+
+Then score all generated or modified documentation against the 6 gates in [`references/slop-test.md`](references/slop-test.md):
 
 1. **Verifiability**: Can the Quick Start be executed verbatim?
 2. **Brevity**: Are introductory paragraphs and cheerleading eliminated?

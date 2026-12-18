@@ -81,6 +81,32 @@ function Install-To {
     foreach ($file in $refFiles) {
         Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $refDest $file.Name) -Force
     }
+
+    # Bundled stdlib-only tooling used by the preview, i18n, and release verbs.
+    $skillsRoot = Split-Path -Parent $SrcDir
+    $scriptsSrc = Join-Path (Split-Path -Parent $skillsRoot) "scripts"
+    if (Test-Path -LiteralPath $scriptsSrc) {
+        $scriptsDest = Join-Path $Dest "scripts"
+        if (-not (Test-Path -LiteralPath $scriptsDest)) {
+            New-Item -ItemType Directory -Path $scriptsDest -Force | Out-Null
+        }
+        foreach ($file in (Get-ChildItem -LiteralPath $scriptsSrc -Filter "*.py")) {
+            Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $scriptsDest $file.Name) -Force
+        }
+    }
+
+    # Companion skills resolve ..\well-document\, so install them as siblings.
+    $parent = Split-Path -Parent $Dest
+    foreach ($sub in (Get-ChildItem -LiteralPath $skillsRoot -Directory -Filter "well-document-*")) {
+        $subSkill = Join-Path $sub.FullName "SKILL.md"
+        if (-not (Test-Path -LiteralPath $subSkill)) { continue }
+        $subDest = Join-Path $parent $sub.Name
+        if (-not (Test-Path -LiteralPath $subDest)) {
+            New-Item -ItemType Directory -Path $subDest -Force | Out-Null
+        }
+        Copy-Item -LiteralPath $subSkill -Destination (Join-Path $subDest "SKILL.md") -Force
+        Write-Host "    + $subDest"
+    }
 }
 
 $HomeDir = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
@@ -137,7 +163,7 @@ try {
         }
     }
 
-    Write-Host "==> Installation complete. Skill active. Invoke with: well-document"
+    Write-Host "==> Installation complete. Invoke with: well-document, well-document-audit, well-document-ci, well-document-i18n, well-document-release"
 }
 finally {
     if ($cleanupTemp) {

@@ -7,6 +7,7 @@ real-time audit scorecard evaluation. Zero external dependencies.
 
 import argparse
 import difflib
+import importlib.util
 import os
 import re
 import sys
@@ -39,12 +40,92 @@ FORBIDDEN_BUZZWORDS = [
 FORBIDDEN_EMOJIS = ["🚀", "🔥", "✨", "🎉", "⚡"]
 
 
+def _load_sibling(name):
+    """Import a sibling script (e.g. verify-anti-slop.py) if it is installed next to this one."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py")
+    if not os.path.isfile(path):
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except Exception:
+        return None
+
+
+def _penalty(findings):
+    return sum(2 if f.severity == "error" else 1 for f in findings)
+
+
+def evaluate_with_linters(content, file_path, slop, grounding):
+    """Score G1, G3, G4, G5 using the same engines as CI so verdicts never diverge."""
+    rules = None
+    if os.path.isfile(getattr(slop, "CONFIG_FILE", "")):
+        try:
+            rules = slop.Rules.from_file(slop.CONFIG_FILE)
+        except slop.ConfigError:
+            rules = None
+    found = slop.scan_text(content, file_path or "<stdin>", rules)
+    by_gate = {
+        "G1": [f for f in found if f.rule in ("long-dash", "hype-emoji", "body-emoji")],
+        "G3": [f for f in found if f.rule in ("buzzword", "filler")],
+        "G5": [f for f in found if f.rule == "social-proof"],
+    }
+    scores, notes = {}, []
+    for gate, items in by_gate.items():
+        scores[gate] = max(1, 5 - _penalty(items))
+        if gate == "G5" and items:
+            scores[gate] = 2
+        for f in items[:3]:
+            notes.append("%s line %d: %s" % (gate, f.line, f.message))
+    if file_path and os.path.isfile(file_path):
+        broken = grounding.check_file(file_path)
+        scores["G4"] = max(1, 5 - 2 * len(broken))
+        for f in broken[:3]:
+            notes.append("G4 line %d: %s" % (f.line, f.message))
+    return scores, notes
+
+
 def evaluate_document(content, file_path=""):
     """Evaluate document against the 6 well-document audit gates."""
     scores = {}
     notes = []
 
-    # G1: Restraint (em-dashes, unapproved emojis)
+    slop = _load_sibling("verify-anti-slop")
+    grounding = _load_sibling("verify-grounding")
+    if slop is not None and grounding is not None and hasattr(slop, "scan_text"):
+        scores, notes = evaluate_with_linters(content, file_path, slop, grounding)
+
+    # Legacy fallbacks below run only for gates the shared linters did not score.
+    if "G1" not in scores:
+        _legacy_g1(content, scores, notes)
+
+    # G2: Verifiability (code blocks present and non-empty)
+    code_blocks = re.findall(r"```([a-zA-Z0-9_\-]+)?\n([\s\S]*?)```", content)
+    g2_score = 5 if code_blocks else 3
+    if not code_blocks:
+        notes.append("G2 Verifiability: No fenced code blocks found in document.")
+    scores["G2"] = g2_score
+
+    if "G3" not in scores:
+        _legacy_g3(content, scores, notes)
+    if "G4" not in scores:
+        _legacy_g4(content, file_path, scores, notes)
+    if "G5" not in scores:
+        _legacy_g5(content, scores, notes)
+
+    # G6: Governance (status, license references)
+    g6_score = 5
+    if "LICENSE" not in content and "license" not in content.lower():
+        g6_score = 3
+        notes.append("G6 Governance: No clear license reference detected.")
+    scores["G6"] = g6_score
+
+    return {k: scores[k] for k in sorted(scores)}, notes
+
+
+def _legacy_g1(content, scores, notes):
     em_dashes = len(re.findall(r"—", content))
     emojis = [e for e in FORBIDDEN_EMOJIS if e in content]
     g1_score = 5
@@ -56,14 +137,8 @@ def evaluate_document(content, file_path=""):
         notes.append(f"G1 Restraint: Unapproved emojis detected ({', '.join(emojis)}).")
     scores["G1"] = g1_score
 
-    # G2: Verifiability (code blocks present and non-empty)
-    code_blocks = re.findall(r"```([a-zA-Z0-9_\-]+)?\n([\s\S]*?)```", content)
-    g2_score = 5 if code_blocks else 3
-    if not code_blocks:
-        notes.append("G2 Verifiability: No fenced code blocks found in document.")
-    scores["G2"] = g2_score
 
-    # G3: Specificity (buzzwords)
+def _legacy_g3(content, scores, notes):
     buzzword_hits = []
     # Ignore explicit anti-pattern catalogs
     filtered_content = "\n".join(
@@ -79,7 +154,8 @@ def evaluate_document(content, file_path=""):
         notes.append(f"G3 Specificity: Forbidden marketing buzzwords: {', '.join(buzzword_hits)}.")
     scores["G3"] = g3_score
 
-    # G4: Grounding (relative links exist on disk)
+
+def _legacy_g4(content, file_path, scores, notes):
     broken_links = []
     base_dir = os.path.dirname(os.path.abspath(file_path)) if file_path else os.getcwd()
     clean_text = re.sub(r"```[\s\S]*?```", "", content)
@@ -98,22 +174,14 @@ def evaluate_document(content, file_path=""):
         notes.append(f"G4 Grounding: Missing local targets: {', '.join(broken_links[:3])}.")
     scores["G4"] = g4_score
 
-    # G5: Honesty (fabricated social proof)
+
+def _legacy_g5(content, scores, notes):
     fake_stats = re.findall(r"\b(?:99\.9%|trusted by \d+|10,000\+ developers|\+90% productivity)\b", content, re.IGNORECASE)
     g5_score = 5
     if fake_stats:
         g5_score = 2
         notes.append(f"G5 Honesty: Unsubstantiated marketing metrics found: {fake_stats}.")
     scores["G5"] = g5_score
-
-    # G6: Governance (status, license references)
-    g6_score = 5
-    if "LICENSE" not in content and "license" not in content.lower():
-        g6_score = 3
-        notes.append("G6 Governance: No clear license reference detected.")
-    scores["G6"] = g6_score
-
-    return scores, notes
 
 
 def render_terminal_preview(content):

@@ -27,7 +27,7 @@ This roadmap outlines the planned development phases, feature releases, and arch
 
 ---
 
-## Phase 3: Agent Ecosystem Manifests & Advanced Tooling (v1.4.0) - Current
+## Phase 3: Agent Ecosystem Manifests & Advanced Tooling (v1.4.0)
 
 - [x] Native plugin manifests for Claude Code (`.claude-plugin/plugin.json`), Cursor (`.cursor-plugin/plugin.json`), and Antigravity (`plugin.json`).
 - [x] Repository owner pull request auto-merge workflow (`.github/workflows/owner-auto-merge.yml`).
@@ -36,10 +36,35 @@ This roadmap outlines the planned development phases, feature releases, and arch
 
 ---
 
-## Phase 4: Ecosystem Expansion & Multi-Language Adapters (v2.0.0)
+## Phase 4: Ecosystem Expansion & Multi-Language Adapters (v1.5.0 - v1.9.0)
 
 - [x] Specialized archetypes for Machine Learning repositories (Model cards, Weights & Biases configs, dataset checksums).
 - [x] Hardware & Embedded Systems archetype (schematics, pinouts, memory maps).
 - [x] Interactive terminal preview mode for local inspection before emission.
 - [x] Multi-lingual documentation synchronizer (strictly audited against machine translation slop).
 - [x] Conditional Bruno and Postman API collection scaffolding with executable response assertions for backend/API repositories.
+- [x] Companion skills: `well-document-audit`, `well-document-ci`, `well-document-i18n`, `well-document-release`.
+- [x] Claude Code plugin marketplace manifest (`.claude-plugin/marketplace.json`).
+
+---
+
+## Phase 5: Verified Tooling & Distribution Integrity (next minor release) - Current
+
+- [x] Release Please manifest mode with `extra-files` covering all six JSON manifests and five `SKILL.md` files.
+- [x] Version drift detector (`scripts/check-versions.py`) enforced in CI and available as a pre-commit hook.
+- [x] Anti-slop linter severity model (errors and warnings), `--strict`, ignore directives, and `.well-document.json` team rules.
+- [x] Heading anchor, HTML `src`/`href`, and reference-link validation in `scripts/verify-grounding.py`.
+- [x] JSON and GitHub annotation output for all linters.
+- [x] Unit test suite (`tests/`) run on Python 3.8, 3.11, and 3.13 in CI.
+- [x] Pre-commit hooks switched to `language: script`, so they run without Python packaging.
+- [x] Reusable gate fetches linters at a pinned ref instead of an inline fallback.
+- [x] POSIX and PowerShell installers deploy all five skills and the bundled scripts, smoke-tested in CI.
+
+---
+
+## Phase 6: Planned
+
+- [ ] Markdownlint enforcement in CI using the existing `.markdownlint.json`.
+- [ ] PSScriptAnalyzer lint for `install.ps1`.
+- [ ] Python packaging (`pyproject.toml`) exposing the linters as console commands for `pipx`.
+- [ ] Translation parity checks for every file under `docs/translations/`, discovered automatically.

@@ -78,6 +78,17 @@ install_to() {
     mkdir -p "${dest}/scripts"
     cp "${src_scripts}/"*.py "${dest}/scripts/" 2>/dev/null || true
   fi
+
+  # Companion skills resolve ../well-document/, so they are installed as
+  # siblings of the primary skill directory.
+  parent="$(dirname "$dest")"
+  for sub in "${REPO_ROOT}"/skills/well-document-*/; do
+    [ -f "${sub}SKILL.md" ] || continue
+    sub_name="$(basename "$sub")"
+    mkdir -p "${parent}/${sub_name}"
+    cp "${sub}SKILL.md" "${parent}/${sub_name}/SKILL.md"
+    echo "    + ${parent}/${sub_name}"
+  done
 }
 
 # Parse help flag before downloading anything
@@ -147,4 +158,4 @@ else
   fi
 fi
 
-echo "==> Installation complete. Skill active. Invoke with: well-document"
+echo "==> Installation complete. Invoke with: well-document, well-document-audit, well-document-ci, well-document-i18n, well-document-release"

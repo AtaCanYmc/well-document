@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/AtaCanYmc/well-document/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Skill: AI Agent](https://img.shields.io/badge/Skill-AI%20Agent-purple.svg)](skills/well-document/SKILL.md)
-[![Status: Production](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)](#roadmap)
+[![Release](https://img.shields.io/github/v/release/AtaCanYmc/well-document?sort=semver)](CHANGELOG.md)
 [![Governance: Strict](https://img.shields.io/badge/Governance-Conventional%20Commits-orange.svg)](CONTRIBUTING.md)
 
 </div>
@@ -18,7 +18,7 @@
 
 ## Overview
 
-`well-document` is an open-source AI agent skill (compatible with Cursor, Claude Code, Antigravity, Windsurf, and custom agentic workflows) that transforms raw, undocumented codebases into clean, battle-tested open-source repositories.
+`well-document` is an open-source AI agent skill (compatible with Cursor, Claude Code, Antigravity, Windsurf, and custom agentic workflows) that turns raw, undocumented codebases into repositories with verified links, grounded file trees, and enforced governance files.
 
 Unlike generic boilerplate scripts or AI generators that produce emoji vomit and buzzword-heavy marketing fluff, `well-document` enforces structural rigor, authentic technical specifications, and production-grade governance.
 
@@ -191,13 +191,11 @@ export CODEX_INSTRUCTION_PATH="$HOME/.codex/skills/well-document/SKILL.md"
 Install `well-document` directly inside Claude Code as a plugin from this repository's marketplace manifest:
 
 ```text
-# One-step install (Claude Code 2.1.275+)
-/plugin install well-document --marketplace AtaCanYmc/well-document
-
-# Or register the marketplace first, then install
 /plugin marketplace add AtaCanYmc/well-document
 /plugin install well-document@well-document
 ```
+
+The plugin registers all five skills from `skills/`: `well-document`, `well-document-audit`, `well-document-ci`, `well-document-i18n`, and `well-document-release`.
 
 ---
 
@@ -234,7 +232,7 @@ Once installed, invoke `well-document` within your AI coding assistant prompt:
 
 The agent inspects your project manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, etc.), identifies the project archetype, presents candidate documentation files with rationale, requests your confirmation, and scaffolds only approved assets:
 - Clean, archetype-specific `README.md`
-- Comprehensive `.gitignore` matching your exact runtime
+- `.gitignore` rules for the detected runtimes, IDEs, and secret files
 - `SECURITY.md` with structured vulnerability reporting
 - `CONTRIBUTING.md` with Conventional Commits and PR criteria
 - Standard `LICENSE` (MIT)
@@ -269,6 +267,32 @@ Scaffolds a translation template with verbatim code blocks and exact structural 
 python3 scripts/sync-i18n.py --source README.md --target docs/translations/README.tr.md --lang tr --audit
 ```
 
+### Scenario 6: Enforcing the Rules in CI and Pre-Commit
+
+The linters in `scripts/` are standalone Python 3.8+ files with no dependencies. Call the reusable gate from any repository:
+
+```yaml
+jobs:
+  docs:
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    with:
+      paths: "README.md docs"
+      strict: false
+```
+
+Or add the hooks to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/AtaCanYmc/well-document
+    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
+    hooks:
+      - id: well-document-anti-slop
+      - id: well-document-grounding
+```
+
+Quote a banned term on purpose with `<!-- well-document-ignore-line -->`, or wrap a block in `<!-- well-document-disable -->` and `<!-- well-document-enable -->`. See [Advanced Recipes](docs/recipes.md) for every option.
+
 ---
 
 ## Repository Structure
@@ -290,14 +314,17 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 ├── .editorconfig                    # Universal IDE & editor formatting rules
 ├── .gitattributes                  # Git line-ending normalization & export filters
 ├── .markdownlint.json               # Markdown lint rules (relaxed for tables, Mermaid & HTML)
-├── .pre-commit-hooks.yaml           # Pre-commit framework hooks (grounding & anti-slop)
+├── .pre-commit-hooks.yaml           # Pre-commit framework hooks (grounding, anti-slop, version sync)
+├── .release-please-manifest.json    # Current released version (single source of truth)
+├── release-please-config.json       # Release Please config with extra-files version sync
 ├── package.json                     # Skills CLI & npm package manifest
 ├── plugin.json                      # Google Antigravity & Gemini CLI plugin manifest
 ├── scripts/
+│   ├── check-versions.py            # Version drift detector for release-please extra-files
 │   ├── preview.py                   # Interactive terminal markdown preview & audit inspector
 │   ├── sync-i18n.py                 # Multi-lingual documentation synchronizer and auditor
-│   ├── verify-anti-slop.py          # Standalone anti-slop and emoji hygiene scanner
-│   └── verify-grounding.py          # Standalone markdown relative link grounding validator
+│   ├── verify-anti-slop.py          # Anti-slop linter (buzzwords, claims, dashes, emojis)
+│   └── verify-grounding.py          # Relative link, image & heading anchor validator
 ├── skills/
 │   ├── well-document/
 │   │   ├── README.md                # Scoped subfolder documentation for the skill distribution
@@ -314,6 +341,7 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 │   ├── well-document-ci/            # CI/CD, Dependabot & auto-merge optimization skill
 │   ├── well-document-i18n/          # Multilingual README & translation sync skill
 │   └── well-document-release/       # Release readiness & manifest version sync skill
+├── tests/                           # Stdlib unittest suite for scripts/
 ├── install.ps1                      # Windows PowerShell / CMD installer
 ├── install.sh                       # Portable POSIX shell installer
 ├── docs/
@@ -338,7 +366,7 @@ No. `well-document` is a static AI agent skill consisting entirely of markdown r
 Traditional boilerplate generators copy static, rigid string templates and often overwrite or create fictional folders. `well-document` gives your AI assistant an anti-AI-slop protocol to inspect the real codebase tree, detect accurate entry points, infer project archetypes, and produce bespoke documentation that accurately reflects your real code.
 
 #### Can our engineering team customize or enforce custom anti-slop rules?
-Yes. You can fork or link this skill and edit `skills/well-document/references/anti-patterns.md` to add team-specific banned jargon, custom CI badges, or internal security reporting endpoints.
+Yes, at two levels. For CI and pre-commit enforcement, add a `.well-document.json` file at the repository root with `banned`, `discouraged`, and `allow` phrase lists. `verify-anti-slop.py` reads it automatically. For agent behavior, fork the skill and edit `skills/well-document/references/anti-patterns.md` to add team-specific jargon, badges, or internal security reporting endpoints. See [Advanced Recipes](docs/recipes.md#team-rules-file).
 
 #### Can I install this with `npx skills add`?
 Yes. `well-document` follows the standard Agent Skills specification. Once published to GitHub, any developer can install it via `npx skills add AtaCanYmc/well-document` or globally via `npx skills add AtaCanYmc/well-document -g`.

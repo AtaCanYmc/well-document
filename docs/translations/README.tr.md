@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![CI](https://github.com/AtaCanYmc/well-document/actions/workflows/ci.yml/badge.svg)](../../.github/workflows/ci.yml)
 [![Skill: AI Agent](https://img.shields.io/badge/Skill-AI%20Agent-purple.svg)](../../skills/well-document/SKILL.md)
-[![Status: Production](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)](#roadmap)
+[![Release](https://img.shields.io/github/v/release/AtaCanYmc/well-document?sort=semver)](../../CHANGELOG.md)
 [![Governance: Strict](https://img.shields.io/badge/Governance-Conventional%20Commits-orange.svg)](../../CONTRIBUTING.md)
 
 </div>
@@ -36,6 +36,7 @@ Emoji kirliliği ve pazarlama jargonu üreten geleneksel şablon araçlarının 
   - [Seçenek 2: Tek Satırlık POSIX Kurulumu](#seçenek-2-tek-satırlık-posix-kurulumu-macos-ve-linux)
   - [Seçenek 3: PowerShell Kurulumu](#seçenek-3-powershell-kurulumu-windows-powershell-ve-cmd)
   - [Seçenek 4: Manuel Ajan Yapılandırması](#seçenek-4-manuel-ajan-yapılandırması)
+  - [Seçenek 5: Claude Code Eklenti Pazaryeri](#seçenek-5-claude-code-eklenti-pazaryeri)
   - [Güncelleme](#güncelleme)
 - [Hızlı Başlangıç ve Kullanım Senaryoları](#hızlı-başlangıç-ve-kullanım-senaryoları)
 - [Depo Mimarisi](#depo-mimarisi)
@@ -187,6 +188,19 @@ export CODEX_INSTRUCTION_PATH="$HOME/.codex/skills/well-document/SKILL.md"
 
 ---
 
+### Seçenek 5: Claude Code Eklenti Pazaryeri
+
+`well-document` eklentisini bu deponun pazaryeri manifestosu üzerinden doğrudan Claude Code içine kurun:
+
+```text
+/plugin marketplace add AtaCanYmc/well-document
+/plugin install well-document@well-document
+```
+
+Eklenti `skills/` altındaki beş yeteneğin tamamını kaydeder: `well-document`, `well-document-audit`, `well-document-ci`, `well-document-i18n` ve `well-document-release`.
+
+---
+
 ### Güncelleme
 
 Kullandığınız kurulum yöntemine uygun güncelleme komutunu çalıştırın:
@@ -203,6 +217,9 @@ irm https://raw.githubusercontent.com/AtaCanYmc/well-document/main/install.ps1 |
 
 # Manual Git clone (Antigravity example)
 git -C ~/.gemini/antigravity/skills/well-document pull
+
+# Claude Code plugin
+# Run inside Claude Code: /plugin update well-document@well-document
 ```
 
 ---
@@ -252,6 +269,32 @@ Kod bloklarını ve başlık hiyerarşisini birebir koruyan çeviri şablonu ç�
 python3 scripts/sync-i18n.py --source README.md --target docs/translations/README.tr.md --lang tr --audit
 ```
 
+### Senaryo 6: Kuralları CI ve Pre-Commit ile Zorunlu Kılma
+
+`scripts/` altındaki denetleyiciler bağımlılık gerektirmeyen, Python 3.8+ ile çalışan bağımsız dosyalardır. Yeniden kullanılabilir kapıyı herhangi bir depodan çağırın:
+
+```yaml
+jobs:
+  docs:
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    with:
+      paths: "README.md docs"
+      strict: false
+```
+
+Ya da kancaları `.pre-commit-config.yaml` dosyasına ekleyin:
+
+```yaml
+repos:
+  - repo: https://github.com/AtaCanYmc/well-document
+    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
+    hooks:
+      - id: well-document-anti-slop
+      - id: well-document-grounding
+```
+
+Yasaklı bir terimi bilerek alıntılamak için satır sonuna `<!-- well-document-ignore-line -->` ekleyin ya da bloğu `<!-- well-document-disable -->` ve `<!-- well-document-enable -->` arasına alın. Tüm seçenekler için [Gelişmiş Tarifler](../recipes.md) belgesine bakın.
+
 ---
 
 ## Depo Mimarisi
@@ -268,19 +311,22 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 │       ├── owner-auto-merge.yml     # Automated squash merge for repository owner PRs
 │       ├── release-please.yml       # Automated CHANGELOG & semantic versioning releases
 │       └── well-document-gate.yml   # Reusable anti-slop and governance gate workflow
-├── .claude-plugin/                  # Claude Code plugin manifest
+├── .claude-plugin/                  # Claude Code plugin & marketplace manifests
 ├── .cursor-plugin/                  # Cursor plugin manifest
 ├── .editorconfig                    # Universal IDE & editor formatting rules
 ├── .gitattributes                  # Git line-ending normalization & export filters
 ├── .markdownlint.json               # Markdown lint rules (relaxed for tables, Mermaid & HTML)
-├── .pre-commit-hooks.yaml           # Pre-commit framework hooks (grounding & anti-slop)
+├── .pre-commit-hooks.yaml           # Pre-commit framework hooks (grounding, anti-slop, version sync)
+├── .release-please-manifest.json    # Current released version (single source of truth)
+├── release-please-config.json       # Release Please config with extra-files version sync
 ├── package.json                     # Skills CLI & npm package manifest
 ├── plugin.json                      # Google Antigravity & Gemini CLI plugin manifest
 ├── scripts/
+│   ├── check-versions.py            # Version drift detector for release-please extra-files
 │   ├── preview.py                   # Interactive terminal markdown preview & audit inspector
 │   ├── sync-i18n.py                 # Multi-lingual documentation synchronizer and auditor
-│   ├── verify-anti-slop.py          # Standalone anti-slop and emoji hygiene scanner
-│   └── verify-grounding.py          # Standalone markdown relative link grounding validator
+│   ├── verify-anti-slop.py          # Anti-slop linter (buzzwords, claims, dashes, emojis)
+│   └── verify-grounding.py          # Relative link, image & heading anchor validator
 ├── skills/
 │   ├── well-document/
 │   │   ├── README.md                # Scoped subfolder documentation for the skill distribution
@@ -297,6 +343,7 @@ python3 scripts/sync-i18n.py --source README.md --target docs/translations/READM
 │   ├── well-document-ci/            # CI/CD, Dependabot & auto-merge optimization skill
 │   ├── well-document-i18n/          # Multilingual README & translation sync skill
 │   └── well-document-release/       # Release readiness & manifest version sync skill
+├── tests/                           # Stdlib unittest suite for scripts/
 ├── install.ps1                      # Windows PowerShell / CMD installer
 ├── install.sh                       # Portable POSIX shell installer
 ├── docs/
@@ -321,7 +368,7 @@ Hayır. `well-document` tamamen yerel markdown kurallarından ve referans özell
 Geleneksel araçlar katı metin şablonlarını kopyalar ve genellikle var olmayan klasörler oluşturur. `well-document` ise yapay zeka asistanınıza gerçek dosya ağacını denetleme, giriş noktalarını saptama ve gerçek kod yapınızı yansıtan özel dokümantasyon üretme protokolü sağlar.
 
 #### Mühendislik ekibimiz özel anti-slop kuralları tanımlayabilir mi?
-Evet. Bu depoyu fork edebilir veya bağlayabilirsiniz. `skills/well-document/references/anti-patterns.md` dosyasını düzenleyerek ekibinize özel yasaklı terimleri veya kurum içi CI kontrol noktalarını tanımlayabilirsiniz.
+Evet, iki düzeyde. CI ve pre-commit denetimi için depo kök dizinine `banned`, `discouraged` ve `allow` listelerini içeren bir `.well-document.json` dosyası ekleyin. `verify-anti-slop.py` bu dosyayı otomatik olarak okur. Ajan davranışı için yeteneği fork edin ve `skills/well-document/references/anti-patterns.md` dosyasını düzenleyerek ekibinize özel terimleri, rozetleri veya kurum içi güvenlik bildirim adreslerini tanımlayın. Ayrıntılar için [Gelişmiş Tarifler](../recipes.md#team-rules-file) belgesine bakın.
 
 #### npx skills add ile doğrudan kurulabilir mi?
 Evet. `well-document` Agent Skills standardına uygundur. `npx skills add AtaCanYmc/well-document` komutuyla projeye veya `-g` bayrağıyla tüm makineye kurulabilir.
