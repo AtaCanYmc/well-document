@@ -17,7 +17,17 @@ This directory contains the primary AI agent skill definition and reference know
 
 ## Overview
 
-The `skills/well-document/` directory is packaged to be mounted directly into AI coding assistant skill inventories (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, and Codex). It provides structured anti-AI-slop prompt instructions and evaluation scorecards. Deterministic verification and preview tooling lives in the root [`scripts/`](../../scripts/) directory (`verify-anti-slop.py`, `verify-grounding.py`, `check-versions.py`, `preview.py`, `sync-i18n.py`).
+`skills/well-document/` is the primary skill. Agents load `SKILL.md` and read files in `references/` on demand. Four companion skills (`well-document-audit`, `well-document-ci`, `well-document-i18n`, `well-document-release`) live next to it and load rules from `../well-document/`, so all five must be installed side by side.
+
+The deterministic linters live in the root [`scripts/`](../../scripts/) directory, not in this folder. The skill looks for them in this order:
+
+| Location | Created by |
+| :--- | :--- |
+| `scripts/` in the target repository | A clone of this repository, or a project that vendors the scripts |
+| `<skill-dir>/scripts/` | `install.sh` and `install.ps1` |
+| `${CLAUDE_PLUGIN_ROOT}/scripts/` | The Claude Code plugin |
+
+Skills CLI installs (`npx skills add`) copy this folder without `scripts/`. The skill then states that the checks ran manually.
 
 ---
 
@@ -27,6 +37,7 @@ The `skills/well-document/` directory is packaged to be mounted directly into AI
 skills/well-document/
 ├── README.md                # Package overview, directory layout, and reference index
 ├── SKILL.md                 # Master skill prompt, verbs, and execution flow
+├── scripts/                 # Present only after install.sh / install.ps1 (copied from root scripts/)
 └── references/              # Specialized knowledge bases loaded on demand
     ├── anti-patterns.md     # Catalog of AI-slop documentation tells & remediations
     ├── archetypes.md        # Layout standards for CLI, Library, Web, Monorepo, ML, Embedded
@@ -43,8 +54,8 @@ skills/well-document/
 
 When loaded into an AI coding assistant, the skill activates the following primary verbs:
 - `well-document init`: Scans the repository, proposes candidate governance and documentation files, requests user confirmation, and scaffolds only approved files.
-- `well-document audit`: Evaluates existing documentation against the 6 evaluation gates without modifying files.
-- `well-document polish <file>`: Rewrites a specific file to strip buzzword salad, emoji vomit, and unverified commands.
+- `well-document audit`: Evaluates existing documentation against the 6 evaluation gates without modifying files. `/well-document-audit` adds script evidence and a fixed report format.
+- `well-document polish <file>`: Rewrites a specific file to remove buzzwords, hype emojis, and unverified commands.
 - `well-document preview <file>`: Renders an interactive terminal preview with real-time 6-gate audit scoring.
 - `well-document i18n <action>`: Scaffolds or audits multi-lingual documentation against translation slop.
 - `well-document recipes`: Outputs advanced CI and pre-commit automation recipes.

@@ -27,6 +27,10 @@ Visual documentation should convey architectural clarity and command results fas
 
 | Asset | Type | Purpose | Dimensions |
 | --- | --- | --- | --- |
-| `banner.svg` | SVG | Primary README banner | 1200 × 320 px |
-| `terminal-audit.png` | PNG | Terminal demonstration of audit scorecard | 1200 × 700 px |
-| `archetypes-flow.svg` | SVG | Visual architecture flow | 800 × 400 px |
+| `banner.svg` | SVG | Primary README banner, used by `README.md` and every translation | 1200 × 320 px |
+
+Add a row here in the same pull request that adds an asset, and reference the asset from at least one document. `scripts/verify-grounding.py` fails on image links to files that do not exist.
+
+### Editing `banner.svg`
+
+The banner is hand-written SVG with live text. Keep tag labels short enough to fit their `<rect>` boxes, and render the file at 1200 × 320 in a browser before committing. Tag labels follow the same anti-slop rules as prose.
