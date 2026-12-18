@@ -21,21 +21,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: [ "3.9", "3.11", "3.13" ]
+        # 3.8 is the documented minimum. actions/setup-python has no builds of
+        # end-of-life versions for current Ubuntu images, so uv provides them.
+        python: [ "3.8", "3.11", "3.13" ]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Python ${{ matrix.python }}
+        run: uv python install "$UV_PYTHON"
 
       - name: Compile Scripts
-        run: python -m py_compile scripts/*.py tests/*.py
+        run: uv run --no-project python -m py_compile scripts/*.py tests/*.py
 
       - name: Run Unit Tests
-        run: python -m unittest discover -s tests -v
+        run: uv run --no-project python -m unittest discover -s tests -v
 
   validate:
     name: Installers, Manifests & Versions

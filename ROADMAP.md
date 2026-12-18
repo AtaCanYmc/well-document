@@ -55,7 +55,7 @@ This roadmap outlines the planned development phases, feature releases, and arch
 - [x] Anti-slop linter severity model (errors and warnings), `--strict`, ignore directives, and `.well-document.json` team rules.
 - [x] Heading anchor, HTML `src`/`href`, and reference-link validation in `scripts/verify-grounding.py`.
 - [x] JSON and GitHub annotation output for all linters.
-- [x] Unit test suite (`tests/`) run on Python 3.9, 3.11, and 3.13 in CI.
+- [x] Unit test suite (`tests/`) run on Python 3.8, 3.11, and 3.13 in CI.
 - [x] Pre-commit hooks switched to `language: script`, so they run without Python packaging.
 - [x] Reusable gate fetches linters at a pinned ref instead of an inline fallback.
 - [x] POSIX and PowerShell installers deploy all five skills and the bundled scripts, smoke-tested in CI.
