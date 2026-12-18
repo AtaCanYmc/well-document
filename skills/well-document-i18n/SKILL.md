@@ -3,7 +3,7 @@ name: well-document-i18n
 description: >
   Synchronize README.md and translated documentation under docs/translations/.
   Use for /well-document-i18n or when updating multilingual repository docs.
-version: 1.9.0 # x-release-please-version
+version: 1.10.0 # x-release-please-version
 ---
 
 # well-document-i18n
