@@ -19,14 +19,14 @@ on:
 
 jobs:
   governance-gate:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0  # x-release-please-version
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.11.0  # x-release-please-version
     with:
       check_governance: true
       check_slop: true
       check_links: true
       readme_path: "README.md"
       paths: "README.md docs"
-      tooling_ref: "v1.10.0"  # x-release-please-version
+      tooling_ref: "v1.11.0"  # x-release-please-version
 ```
 
 The gate checks out your repository, then fetches the linters from this repository at `tooling_ref`. You do not need to copy `scripts/` into your project. Pin `tooling_ref` to a release tag for reproducible results.
@@ -89,7 +89,7 @@ Add `well-document` to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: v1.10.0  # x-release-please-version
+    rev: v1.11.0  # x-release-please-version
     hooks:
       - id: well-document-grounding
       - id: well-document-anti-slop

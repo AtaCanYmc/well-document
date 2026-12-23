@@ -5,7 +5,7 @@ description: >
   anti-slop compliance, link integrity, and automation setup without modifying
   files. Use for /well-document-audit, "audit my docs", or "is this repo ready
   to open-source".
-version: 1.10.0 # x-release-please-version
+version: 1.11.0 # x-release-please-version
 ---
 
 # well-document-audit

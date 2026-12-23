@@ -292,7 +292,7 @@ Yeniden kullanılabilir kapıyı herhangi bir depodan çağırın. Denetleyicile
 ```yaml
 jobs:
   docs:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0  # x-release-please-version
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.11.0  # x-release-please-version
     with:
       paths: "README.md docs"
       strict: false
@@ -303,7 +303,7 @@ Ya da kancaları `.pre-commit-config.yaml` dosyasına ekleyin:
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: v1.10.0  # x-release-please-version
+    rev: v1.11.0  # x-release-please-version
     hooks:
       - id: well-document-anti-slop
       - id: well-document-grounding

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.11.0](https://github.com/AtaCanYmc/well-document/compare/v1.10.0...v1.11.0) (2026-12-23)
+
+
+### Features
+
+* GitHub Pages site with tested in-browser linter, version-check fix, and docs upgrade ([378908f](https://github.com/AtaCanYmc/well-document/commit/378908face3e1725c33e5ebc2a76d2917238d456))
+* **site:** add a GitHub Pages site with an in-browser linter ([152f4ed](https://github.com/AtaCanYmc/well-document/commit/152f4eddf35dd51a72fa380108963a0e58a20230))
+
+
+### Bug Fixes
+
+* **site:** match Python's Unicode semantics, linear columns, safe builds ([24dcde3](https://github.com/AtaCanYmc/well-document/commit/24dcde374501e23166243dbc161837155dd56079))
+* **versions:** catch marker lines that Release Please would update only partly ([227d52b](https://github.com/AtaCanYmc/well-document/commit/227d52bfb2e55b0e03c159fbe67d851f1c0c56b9))
+
 ## [1.10.0](https://github.com/AtaCanYmc/well-document/compare/v1.9.0...v1.10.0) (2026-12-18)
 
 

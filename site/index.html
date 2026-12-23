@@ -38,7 +38,7 @@
     <section class="hero" id="top">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow"><a href="https://github.com/AtaCanYmc/well-document/releases/latest" class="pill">v1.10.0</a> <!-- x-release-please-version --> MIT licensed</p>
+          <p class="eyebrow"><a href="https://github.com/AtaCanYmc/well-document/releases/latest" class="pill">v1.11.0</a> <!-- x-release-please-version --> MIT licensed</p>
           <h1>Documentation that matches the code.</h1>
           <p class="lede">Five agent skills write and audit your README, CONTRIBUTING, and SECURITY files. Four Python linters then reject buzzwords, broken links, missing anchors, and version drift, locally, in pre-commit, or in GitHub Actions.</p>
           <div class="cmd" data-copy-root>
@@ -211,17 +211,17 @@ verify-grounding: <span class="t-err">FAILED</span>. 1 issue(s).</pre>
             <h3 class="code-title">GitHub Actions</h3>
             <div class="code"><button class="copy" type="button" data-copy="code-gate">Copy</button><pre><code id="code-gate">jobs:
   docs:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0 <!-- x-release-please-version -->
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.11.0 <!-- x-release-please-version -->
     with:
       paths: "README.md docs"
-      tooling_ref: "v1.10.0" <!-- x-release-please-version -->
+      tooling_ref: "v1.11.0" <!-- x-release-please-version -->
       strict: true</code></pre></div>
           </div>
           <div>
             <h3 class="code-title">pre-commit</h3>
             <div class="code"><button class="copy" type="button" data-copy="code-hooks">Copy</button><pre><code id="code-hooks">repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: v1.10.0 <!-- x-release-please-version -->
+    rev: v1.11.0 <!-- x-release-please-version -->
     hooks:
       - id: well-document-anti-slop
       - id: well-document-grounding</code></pre></div>
