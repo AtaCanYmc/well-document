@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -37,7 +38,37 @@ EDGE_CASES = "\n".join([
     "<!-- well-document-enable -->",
     "Zero Buzzword Policy keeps seamless (legacy exclusion).",
     "Leveraging next-generation, world-class, battle-tested code.",
+    # Python's \d, \w, splitlines() and strip() are Unicode-aware.
+    "Trusted by \u0661\u0660\u0660 developers and \u0969x faster.",
+    "It is robust\u0301 here, robust\u00e9 is not, and robust\u0661 is not.",
+    "\U0001F4E6 then seamless after an astral character, twice: \U0001F4E6 robust.",
+    "split\u2028seamless\x85robust\x0bpowerful\x1cleverages",
+    "\x1f```",
+    "seamless hidden by a fence opened with \\x1f",
+    "```\ufeff",
+    "\ufeff# BOM heading \U0001F4E6 is body text in both engines",
 ])
+
+# Characters chosen to stress the places the two regex engines differ.
+FUZZ_ALPHABET = list("ab #-_`~<>!.,%+x9") + [
+    " ", "\t", "\n", "\r", "\x0b", "\x0c", "\x1c", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", "\ufeff",
+    "\u0301", "\u00e9", "\u0661", "\u0969", "\u212a", "\u0130",
+    "\u2014", "\u2015", "\U0001F680", "\U0001F4E6", "\u2728", "\U0001F525",
+    "<!--", "-->", "```", "~~~", "well-document-ignore-line", "well-document-disable",
+    "well-document-enable", "well-document-ignore-next-line",
+]
+FUZZ_WORDS = ["seamless", "Robust", "powerful", "cutting-edge", "game changer", "trusted by 10,000",
+              "used by 5k teams", "99.99% uptime", "3x faster", "+40% performance", "zero buzzword"]
+
+
+def fuzz_corpus(seed=1729, cases=400):
+    rng = random.Random(seed)
+    out = {}
+    for i in range(cases):
+        parts = [rng.choice(FUZZ_WORDS) if rng.random() < 0.25 else rng.choice(FUZZ_ALPHABET)
+                 for _ in range(rng.randint(1, 60))]
+        out["<fuzz-%d>" % i] = "".join(parts)
+    return out
 
 
 def python_findings(text):
@@ -87,6 +118,25 @@ class BuildTests(unittest.TestCase):
             for ref in re.findall(r'\s%s="([^"]+)"' % attr, self.html):
                 self.assertIn(ref, ids, "%s=%s" % (attr, ref))
 
+    def test_unsafe_output_dirs_are_refused(self):
+        unsafe = [ROOT, os.path.dirname(ROOT), os.path.join(ROOT, "site"),
+                  os.path.join(ROOT, "scripts"), os.path.join(ROOT, "site", "nested")]
+        for path in unsafe:
+            with self.assertRaises(site_build.UnsafeOutputError, msg=path):
+                site_build.check_output_dir(path)
+        keep = os.path.join(self.tmp, "user-data")
+        os.makedirs(keep)
+        open(os.path.join(keep, "keep.txt"), "w").close()
+        self.assertEqual(site_build.main([keep]), 2)
+        self.assertTrue(os.path.exists(os.path.join(keep, "keep.txt")))
+
+    def test_rebuild_and_empty_dir_are_allowed(self):
+        self.assertTrue(os.path.exists(os.path.join(self.out, site_build.MARKER)))
+        site_build.check_output_dir(self.out)
+        empty = os.path.join(self.tmp, "empty")
+        os.makedirs(empty)
+        site_build.check_output_dir(empty)
+
     def test_no_third_party_requests(self):
         for ref in re.findall(r'<(?:script|link|img)\b[^>]*\s(?:src|href)="([^"]+)"', self.html):
             self.assertFalse(re.match(r"^(?:https?:)?//", ref), ref)
@@ -98,6 +148,7 @@ class ParityTests(unittest.TestCase):
 
     def corpus(self):
         files = {"<edge-cases>": EDGE_CASES}
+        files.update(fuzz_corpus())
         for path in slop.expand_paths([ROOT]):
             rel = os.path.relpath(path, ROOT)
             with open(path, encoding="utf-8") as fh:
@@ -126,7 +177,25 @@ class ParityTests(unittest.TestCase):
         self.assertGreater(len(corpus), 10)
         self.assertGreater(len(python_findings(EDGE_CASES)), 10)
         for name, text in corpus.items():
-            self.assertEqual(js[name], python_findings(text), name)
+            self.assertEqual(js[name], python_findings(text), "%s: %r" % (name, text))
+
+    def test_long_line_is_linear(self):
+        # 10,000 findings on one 70 KB line, with an astral character first so
+        # the code-point column path runs. Quadratic column math takes seconds.
+        rules = site_build.export_rules()
+        line = "\U0001F4E6 " + "robust " * 10000
+        script = (
+            "const L=require(process.argv[1]);"
+            "const r=JSON.parse(process.argv[2]);"
+            "const t=Date.now();const f=L.scan(process.argv[3],r);"
+            "process.stdout.write(JSON.stringify({n:f.length,last:f[f.length-1].col,ms:Date.now()-t}));"
+        )
+        res = subprocess.run([NODE, "-e", script, os.path.join(ROOT, "site", "linter.js"), json.dumps(rules), line],
+                             capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["n"], 10001)  # 10,000 filler warnings plus one body emoji
+        self.assertEqual(out["last"], python_findings(line)[-1][1])
+        self.assertLess(out["ms"], 1000)
 
 
 if __name__ == "__main__":
