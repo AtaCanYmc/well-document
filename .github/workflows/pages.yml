@@ -1,0 +1,78 @@
+name: Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "site/**"
+      - "scripts/verify-anti-slop.py"
+      - "docs/screenshots/banner.svg"
+      - ".release-please-manifest.json"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "site/**"
+      - "scripts/verify-anti-slop.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; never cancel a deployment that is already running.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & Test Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # Builds the site, lints the page copy, and checks the browser linter
+      # against the Python linter on every Markdown file in the repository.
+      - name: Test Site
+        env:
+          WELL_DOCUMENT_REQUIRE_NODE: "1"
+        run: python -m unittest discover -s tests -p "test_site.py" -v
+
+      - name: Build Site
+        run: python site/build.py _site
+
+      - name: Upload Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

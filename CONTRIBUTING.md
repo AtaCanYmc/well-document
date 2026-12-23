@@ -64,6 +64,13 @@ python3 scripts/check-versions.py
 python3 scripts/sync-i18n.py --source README.md --target docs/translations/README.tr.md --lang tr --audit
 ```
 
+The website tests in `tests/test_site.py` compare the browser linter with the Python linter through Node.js. Without `node` on `PATH` that comparison is skipped locally; CI sets `WELL_DOCUMENT_REQUIRE_NODE=1` so it always runs there. To preview the site:
+
+```bash
+python3 site/build.py _site
+python3 -m http.server --directory _site 8000
+```
+
 Do not edit version numbers by hand. Release Please bumps every file listed in `release-please-config.json`. When you add a new version-bearing file, register it under `extra-files` in the same pull request.
 
 ---
@@ -77,6 +84,8 @@ Several rules and lists live in more than one file. Change every copy in the sam
 | Add or remove a banned word | Rule 3 in `skills/well-document/SKILL.md`, `ERROR_BUZZWORDS` or `WARNING_BUZZWORDS` in `scripts/verify-anti-slop.py`, `skills/well-document/references/anti-patterns.md`, and a case in `tests/test_verify_anti_slop.py` |
 | Add a skill | A `skills/well-document-<name>/SKILL.md` with a `version:` line carrying the release marker, a `generic` entry in `release-please-config.json`, the Skills table in `README.md` and `docs/translations/README.tr.md`, and `docs/example-usages.md`. The installers discover `skills/well-document-*/` automatically. |
 | Add a script | `scripts/<name>.py` with a shebang and executable bit, tests in `tests/`, the linter table in `README.md` and its translation, and `docs/recipes.md` |
+| Change how `scan_text()` in `scripts/verify-anti-slop.py` reads a line (fences, ignore directives, emoji, columns) | The same logic in `site/linter.js`. Rule lists need no copy: `site/build.py` exports them. `tests/test_site.py` fails when the two engines disagree. |
+| Change site copy in `site/index.html` | Nothing else, but the copy must pass the anti-slop linter. `tests/test_site.py` lints the page and checks its local links, anchors, and ARIA references. |
 | Change a README heading or code block | The same heading level and an identical code block in every file under `docs/translations/`. CI runs the parity audit. |
 
 ---

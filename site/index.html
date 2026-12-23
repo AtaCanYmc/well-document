@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>well-document: documentation that matches the code</title>
+  <meta name="description" content="Agent skills and stdlib-only linters that reject buzzwords, broken links, and version drift in repository documentation.">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="well-document">
+  <meta property="og:description" content="Agent skills and stdlib-only linters that reject buzzwords, broken links, and version drift in repository documentation.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="banner.svg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="well-document home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 13.5 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>well-document</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav">
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#ci">CI</a></li>
+          <li><a href="https://github.com/AtaCanYmc/well-document" class="nav-gh">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow"><a href="https://github.com/AtaCanYmc/well-document/releases/latest" class="pill">v1.10.0</a> <!-- x-release-please-version --> MIT licensed</p>
+          <h1>Documentation that matches the code.</h1>
+          <p class="lede">Five agent skills write and audit your README, CONTRIBUTING, and SECURITY files. Four Python linters then reject buzzwords, broken links, missing anchors, and version drift, locally, in pre-commit, or in GitHub Actions.</p>
+          <div class="cmd" data-copy-root>
+            <span class="cmd-prompt" aria-hidden="true">$</span>
+            <code id="hero-cmd">npx skills add AtaCanYmc/well-document</code>
+            <button class="copy" type="button" data-copy="hero-cmd">Copy</button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="#demo">Try the linter</a>
+            <a class="btn" href="https://github.com/AtaCanYmc/well-document">View source</a>
+          </div>
+          <ul class="facts" aria-label="Project facts">
+            <li><strong>0</strong> runtime dependencies</li>
+            <li><strong>Python 3.8+</strong> tested in CI</li>
+            <li><strong>5</strong> agents supported</li>
+          </ul>
+        </div>
+        <figure class="terminal" aria-label="Example linter output">
+          <div class="terminal-bar"><span></span><span></span><span></span><em>verify-anti-slop.py README.md</em></div>
+<!-- well-document-disable -->
+<pre><span class="t-dim">$ python3 scripts/verify-anti-slop.py README.md</span>
+  README.md:3:3: <span class="t-err">error</span> [buzzword] Banned buzzword 'Seamless'.
+  README.md:3:31: <span class="t-warn">warning</span> [filler] Filler word 'robust'.
+  README.md:5:1: <span class="t-warn">warning</span> [social-proof] Unverified claim
+    'Trusted by 10,000'. Link the benchmark or remove it.
+verify-anti-slop: <span class="t-err">FAILED</span>. 1 error(s), 2 warning(s).
+
+<span class="t-dim">$ python3 scripts/verify-grounding.py .</span>
+  docs/setup.md:12: [broken-anchor] '#instal' not found
+verify-grounding: <span class="t-err">FAILED</span>. 1 issue(s).</pre>
+<!-- well-document-enable -->
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="demo-title">Lint Markdown in your browser</h2>
+          <p>This runs the same rules as <code>scripts/verify-anti-slop.py</code>, exported at build time. Nothing leaves the page.</p>
+        </header>
+        <div class="demo">
+          <div class="demo-pane">
+            <div class="demo-toolbar">
+              <label for="demo-input">Markdown</label>
+              <div class="demo-buttons">
+                <button type="button" class="chip" data-sample="slop">Sloppy sample</button>
+                <button type="button" class="chip" data-sample="clean">Clean sample</button>
+                <button type="button" class="chip" data-sample="empty">Clear</button>
+              </div>
+            </div>
+            <textarea id="demo-input" spellcheck="false" aria-describedby="demo-hint"></textarea>
+            <p id="demo-hint" class="hint">Fenced code, inline code, and lines marked with <code>&lt;!-- well-document-ignore-line --&gt;</code> are skipped.</p>
+          </div>
+          <div class="demo-pane">
+            <div class="demo-toolbar">
+              <span id="demo-status" class="status" role="status" aria-live="polite">Loading rules</span>
+              <label class="toggle"><input type="checkbox" id="demo-strict"> Strict</label>
+            </div>
+            <ol id="demo-results" class="results" aria-label="Findings"></ol>
+            <noscript><p class="hint">The live demo needs JavaScript. The same checks run from <code>scripts/verify-anti-slop.py</code>.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="how-title">How it works</h2>
+          <p>The agent writes. The scripts verify. Script output overrides the agent's self-score.</p>
+        </header>
+        <ol class="steps">
+          <li>
+            <span class="step-n">1</span>
+            <h3>Inspect</h3>
+            <p>The skill reads manifests, entry points, routes, containers, and dependency licenses, then picks one of six archetypes: CLI, library, service, monorepo, ML, or embedded.</p>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <h3>Propose and confirm</h3>
+            <p>It lists candidate files with a one-sentence reason each. Nothing is written until you choose which files to create.</p>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <h3>Verify</h3>
+            <p>Before reporting, it runs the linters on every file it touched and fixes each finding. The same linters guard later edits in pre-commit and CI.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="skills-title">Five skills, one rule set</h2>
+          <p>The companion skills load rules from the primary skill, so all five install side by side.</p>
+        </header>
+        <div class="cards">
+          <article class="card card-wide">
+            <h3><code>well-document</code></h3>
+            <p>Detects the archetype, scaffolds approved governance files, and rewrites documents to the rules. Verbs: <code>init</code>, <code>audit</code>, <code>polish</code>, <code>preview</code>, <code>i18n</code>, <code>recipes</code>.</p>
+            <span class="tag">Writes after approval</span>
+          </article>
+          <article class="card">
+            <h3><code>well-document-audit</code></h3>
+            <p>Read-only scorecard. Every warning cites a file and line, followed by the three highest-impact fixes.</p>
+            <span class="tag tag-ro">Read-only</span>
+          </article>
+          <article class="card">
+            <h3><code>well-document-ci</code></h3>
+            <p>CI, Dependabot, auto-merge, Release Please, and pre-commit with least-privilege permissions.</p>
+            <span class="tag">Writes after approval</span>
+          </article>
+          <article class="card">
+            <h3><code>well-document-i18n</code></h3>
+            <p>Keeps translations structurally aligned with the README, with code blocks copied verbatim.</p>
+            <span class="tag">Writes after approval</span>
+          </article>
+          <article class="card">
+            <h3><code>well-document-release</code></h3>
+            <p>Finds version drift across manifests and predicts the next semver bump from commit history.</p>
+            <span class="tag tag-ro">Writes only on request</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="install-title">Install</h2>
+          <p>Every method installs all five skills. The installers and the Claude Code plugin also ship the linters.</p>
+        </header>
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Install method">
+            <button type="button" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="true">Skills CLI</button>
+            <button type="button" role="tab" id="tab-plugin" aria-controls="panel-plugin" aria-selected="false">Claude Code plugin</button>
+            <button type="button" role="tab" id="tab-posix" aria-controls="panel-posix" aria-selected="false">macOS / Linux</button>
+            <button type="button" role="tab" id="tab-win" aria-controls="panel-win" aria-selected="false">Windows</button>
+          </div>
+          <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" class="panel">
+            <div class="code"><button class="copy" type="button" data-copy="code-cli">Copy</button><pre><code id="code-cli">npx skills add AtaCanYmc/well-document -g</code></pre></div>
+            <p class="note">Works with any agent the <a href="https://github.com/vercel-labs/skills">skills CLI</a> supports. Installs the skills without <code>scripts/</code>, so checks fall back to manual review.</p>
+          </div>
+          <div role="tabpanel" id="panel-plugin" aria-labelledby="tab-plugin" class="panel">
+            <div class="code"><button class="copy" type="button" data-copy="code-plugin">Copy</button><pre><code id="code-plugin">/plugin install well-document --marketplace AtaCanYmc/well-document</code></pre></div>
+            <p class="note">Run inside Claude Code 2.1.275 or later. Includes the linters at the plugin root.</p>
+          </div>
+          <div role="tabpanel" id="panel-posix" aria-labelledby="tab-posix" class="panel">
+            <div class="code"><button class="copy" type="button" data-copy="code-posix">Copy</button><pre><code id="code-posix">curl -fsSL https://raw.githubusercontent.com/AtaCanYmc/well-document/main/install.sh | sh</code></pre></div>
+            <p class="note">Installs into every agent directory found under <code>$HOME</code>. Add <code>-s -- --claude</code> to target one agent. Includes the linters.</p>
+          </div>
+          <div role="tabpanel" id="panel-win" aria-labelledby="tab-win" class="panel">
+            <div class="code"><button class="copy" type="button" data-copy="code-win">Copy</button><pre><code id="code-win">irm https://raw.githubusercontent.com/AtaCanYmc/well-document/main/install.ps1 | iex</code></pre></div>
+            <p class="note">Tested in CI with PowerShell 7 on Windows. Includes the linters.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ci" aria-labelledby="ci-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="ci-title">Enforce it on every pull request</h2>
+          <p>No vendoring. The reusable gate fetches the linters at a pinned tag and reports findings as inline annotations.</p>
+        </header>
+        <div class="split">
+          <div>
+            <h3 class="code-title">GitHub Actions</h3>
+            <div class="code"><button class="copy" type="button" data-copy="code-gate">Copy</button><pre><code id="code-gate">jobs:
+  docs:
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0 <!-- x-release-please-version -->
+    with:
+      paths: "README.md docs"
+      tooling_ref: "v1.10.0" <!-- x-release-please-version -->
+      strict: true</code></pre></div>
+          </div>
+          <div>
+            <h3 class="code-title">pre-commit</h3>
+            <div class="code"><button class="copy" type="button" data-copy="code-hooks">Copy</button><pre><code id="code-hooks">repos:
+  - repo: https://github.com/AtaCanYmc/well-document
+    rev: v1.10.0 <!-- x-release-please-version -->
+    hooks:
+      - id: well-document-anti-slop
+      - id: well-document-grounding</code></pre></div>
+          </div>
+        </div>
+        <div class="linters">
+          <div><h3><code>verify-anti-slop.py</code></h3><p>Buzzwords, filler, unverified claims, long dashes, emojis. Errors fail; warnings fail with <code>--strict</code>.</p></div>
+          <div><h3><code>verify-grounding.py</code></h3><p>Relative links, images, reference links, HTML <code>src</code> and <code>href</code>, heading anchors.</p></div>
+          <div><h3><code>check-versions.py</code></h3><p>Every Release Please <code>extra-files</code> entry against the manifest version.</p></div>
+          <div><h3><code>sync-i18n.py</code></h3><p>Heading count, code block count, and code block content across translations.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="rules" aria-labelledby="rules-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="rules-title">What gets flagged</h2>
+          <p>Each rule replaces a vague claim with something a reader can check.</p>
+        </header>
+<!-- well-document-disable -->
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Flagged</th><th scope="col">Write instead</th></tr></thead>
+            <tbody>
+              <tr><td><code>buzzword</code></td><td><span class="sev sev-err">error</span></td><td>"Blazingly fast, seamless integration"</td><td>"p99 under 5 ms at 10k req/s; exposes an OpenTelemetry endpoint"</td></tr>
+              <tr><td><code>filler</code></td><td><span class="sev sev-warn">warning</span></td><td>"A robust, powerful parser"</td><td>"Rejects malformed UTF-8 with a byte offset"</td></tr>
+              <tr><td><code>social-proof</code></td><td><span class="sev sev-warn">warning</span></td><td>"Trusted by 10,000 developers"</td><td>A linked benchmark, or nothing</td></tr>
+              <tr><td><code>long-dash</code></td><td><span class="sev sev-err">error</span></td><td>"The daemon &#8212; which runs in user space &#8212; buffers"</td><td>"The daemon runs in user space. It buffers"</td></tr>
+              <tr><td><code>hype-emoji</code></td><td><span class="sev sev-err">error</span></td><td>Rockets, fire, sparkles in body text</td><td>Plain nouns and verbs</td></tr>
+              <tr><td><code>broken-anchor</code></td><td><span class="sev sev-err">error</span></td><td><code>[Setup](docs/setup.md#instal)</code></td><td>An anchor that matches a real heading</td></tr>
+            </tbody>
+          </table>
+        </div>
+<!-- well-document-enable -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>well-document is MIT licensed. Built from <a href="https://github.com/AtaCanYmc/well-document/tree/main/site">site/</a> by GitHub Actions.</p>
+      <ul class="nav">
+        <li><a href="https://github.com/AtaCanYmc/well-document#readme">README</a></li>
+        <li><a href="https://github.com/AtaCanYmc/well-document/blob/main/docs/recipes.md">Recipes</a></li>
+        <li><a href="https://github.com/AtaCanYmc/well-document/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/AtaCanYmc/well-document/blob/main/SECURITY.md">Security</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="linter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -10,6 +10,8 @@
 [![Release](https://img.shields.io/github/v/release/AtaCanYmc/well-document?sort=semver)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+[Website](https://atacanymc.github.io/well-document/) · [Live Demo](https://atacanymc.github.io/well-document/#demo) · [Changelog](CHANGELOG.md)
+
 **English** | [Türkçe](docs/translations/README.tr.md)
 
 </div>
@@ -54,6 +56,8 @@ flowchart LR
   - [Updating](#updating)
 - [Usage Scenarios](#usage-scenarios)
 - [Linters & CI Integration](#linters--ci-integration)
+- [Compatibility](#compatibility)
+- [Project Website](#project-website)
 - [Repository Structure](#repository-structure)
 - [Frequently Asked Questions](#frequently-asked-questions)
 - [Documentation](#documentation)
@@ -72,6 +76,8 @@ curl -fsSL https://raw.githubusercontent.com/AtaCanYmc/well-document/main/instal
 ```text
 /well-document-audit
 ```
+
+To see what the anti-slop linter flags before installing anything, paste Markdown into the [browser demo](https://atacanymc.github.io/well-document/#demo). It runs the same rule lists as `scripts/verify-anti-slop.py`.
 
 Run the linters directly on any repository without an agent:
 
@@ -286,7 +292,7 @@ Call the reusable gate from any repository. It fetches the linters itself:
 ```yaml
 jobs:
   docs:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0  # x-release-please-version
     with:
       paths: "README.md docs"
       strict: false
@@ -297,13 +303,40 @@ Or add the hooks to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
+    rev: v1.10.0  # x-release-please-version
     hooks:
       - id: well-document-anti-slop
       - id: well-document-grounding
 ```
 
 Quote a banned term on purpose with `<!-- well-document-ignore-line -->`, or wrap a block in `<!-- well-document-disable -->` and `<!-- well-document-enable -->`. Add team-specific phrases in `.well-document.json`. [Advanced Recipes](docs/recipes.md) documents every gate input, severity, and exit code.
+
+---
+
+## Compatibility
+
+Each row lists what CI runs on every pull request. Anything outside this table is untested.
+
+| Component | Requirement | Tested in CI |
+| :--- | :--- | :--- |
+| Linters in `scripts/` | Python 3.8+ standard library | Python 3.8, 3.11, and 3.13 on Ubuntu |
+| `install.sh` | POSIX `sh`, plus `curl` and `tar` or `git` | `shellcheck` and an install into a temporary `$HOME` |
+| `install.ps1` | PowerShell | PowerShell 7 on `windows-latest`, installing into a temporary profile |
+| Reusable gate | GitHub-hosted Ubuntu runner | Runs against this repository in `--strict` mode |
+| Website demo | A browser with Unicode regex property escapes and lookbehind | Findings compared with the Python linter in Node.js 22 |
+
+---
+
+## Project Website
+
+The site at [atacanymc.github.io/well-document](https://atacanymc.github.io/well-document/) is built from `site/` by `.github/workflows/pages.yml`. `site/build.py` exports the rule lists from `scripts/verify-anti-slop.py` into `rules.json`, so the demo cannot drift from the CLI. `tests/test_site.py` runs both engines on every Markdown file in this repository and fails on any difference in line, column, severity, rule, or message.
+
+Build and preview it locally:
+
+```bash
+python3 site/build.py _site
+python3 -m http.server --directory _site 8000
+```
 
 ---
 
@@ -321,6 +354,7 @@ Quote a banned term on purpose with `<!-- well-document-ignore-line -->`, or wra
 │   └── workflows/
 │       ├── ci.yml                   # Tests, installer smoke tests, version & translation checks
 │       ├── owner-auto-merge.yml     # Auto-merge for repository owner PRs
+│       ├── pages.yml                # Builds, tests, and deploys the website
 │       ├── release-please.yml       # CHANGELOG and version bumps
 │       └── well-document-gate.yml   # Reusable anti-slop, link & version gate
 ├── .pre-commit-hooks.yaml           # Pre-commit hooks (anti-slop, grounding, version sync)
@@ -337,13 +371,14 @@ Quote a banned term on purpose with `<!-- well-document-ignore-line -->`, or wra
 │   ├── sync-i18n.py                 # Translation scaffolder & parity auditor
 │   ├── verify-anti-slop.py          # Anti-slop linter
 │   └── verify-grounding.py          # Link, image & anchor validator
+├── site/                            # Website source, browser linter & build script
 ├── skills/
 │   ├── well-document/               # Primary skill, references & scoped README
 │   ├── well-document-audit/         # Read-only audit skill
 │   ├── well-document-ci/            # CI & automation skill
 │   ├── well-document-i18n/          # Translation sync skill
 │   └── well-document-release/       # Release readiness skill
-├── tests/                           # Stdlib unittest suite for scripts/
+├── tests/                           # Stdlib unittest suite for scripts/ and site/
 ├── install.ps1                      # Windows installer
 ├── install.sh                       # POSIX installer
 ├── package.json                     # Skills CLI & npm package manifest
@@ -375,6 +410,7 @@ The linter cannot tell quoting from using. Mark intentional quotes with `<!-- we
 
 ## Documentation
 
+- [Project Website](https://atacanymc.github.io/well-document/)
 - [Example Usages](docs/example-usages.md)
 - [Advanced Recipes](docs/recipes.md)
 - [Skill Distribution README](skills/well-document/README.md)

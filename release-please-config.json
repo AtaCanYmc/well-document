@@ -17,7 +17,12 @@
         { "type": "generic", "path": "skills/well-document-audit/SKILL.md" },
         { "type": "generic", "path": "skills/well-document-ci/SKILL.md" },
         { "type": "generic", "path": "skills/well-document-i18n/SKILL.md" },
-        { "type": "generic", "path": "skills/well-document-release/SKILL.md" }
+        { "type": "generic", "path": "skills/well-document-release/SKILL.md" },
+        { "type": "generic", "path": "README.md" },
+        { "type": "generic", "path": "docs/translations/README.tr.md" },
+        { "type": "generic", "path": "docs/recipes.md" },
+        { "type": "generic", "path": "skills/well-document/references/automation.md" },
+        { "type": "generic", "path": "site/index.html" }
       ]
     }
   }

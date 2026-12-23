@@ -49,6 +49,20 @@ class RunTests(unittest.TestCase):
         self.assertIn("expected 2.0.0", issues[0])
         self.assertIn("no 'x-release-please-version' marker", issues[1])
 
+    def test_inline_code_mention_is_not_a_marker(self):
+        self.write("package.json", '{"version": "2.0.0"}')
+        self.write("SKILL.md", "Add a `# x-release-please-version` comment.\nrev: v2.0.0  # x-release-please-version\n")
+        _, issues = cv.run(self.root, "release-please-config.json", ".release-please-manifest.json")
+        self.assertEqual(issues, [])
+
+    def test_second_version_on_marker_line_reported(self):
+        # Release Please replaces only the first match, so a second one would go stale.
+        self.write("package.json", '{"version": "2.0.0"}')
+        self.write("SKILL.md", '<a href="/tag/v2.0.0">v2.0.0</a> <!-- x-release-please-version -->\n')
+        _, issues = cv.run(self.root, "release-please-config.json", ".release-please-manifest.json")
+        self.assertEqual(len(issues), 1)
+        self.assertIn("updates only the first", issues[0])
+
     def test_missing_file_reported(self):
         self.write("SKILL.md", "v 2.0.0 x-release-please-version\n")
         _, issues = cv.run(self.root, "release-please-config.json", ".release-please-manifest.json")

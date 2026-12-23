@@ -23,6 +23,7 @@ import re
 import sys
 
 MARKER = "x-release-please-version"
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 SEMVER_RE = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
 JSONPATH_TOKEN_RE = re.compile(r"\.([A-Za-z_][\w-]*)|\[(\d+)\]|\[['\"]([^'\"]+)['\"]\]")
 
@@ -66,7 +67,8 @@ def check_generic(path, expected):
     markers = 0
     with open(path, "r", encoding="utf-8") as fh:
         for n, line in enumerate(fh, start=1):
-            if MARKER not in line:
+            # Prose that mentions the marker inside `code` is documentation, not a marker.
+            if MARKER not in INLINE_CODE_RE.sub("", line):
                 continue
             markers += 1
             versions = SEMVER_RE.findall(line)
@@ -74,6 +76,10 @@ def check_generic(path, expected):
                 issues.append("%s:%d: marker line has no version" % (path, n))
             elif versions[0] != expected:
                 issues.append("%s:%d: version is %s, expected %s" % (path, n, versions[0], expected))
+            elif len(versions) > 1:
+                # Release Please rewrites only the first version on a marker line.
+                issues.append("%s:%d: marker line has %d versions; Release Please updates only the first"
+                              % (path, n, len(versions)))
     if markers == 0:
         issues.append("%s: no '%s' marker found" % (path, MARKER))
     return issues
