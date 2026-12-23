@@ -1,7 +1,7 @@
 ---
 name: well-document
 description: "Anti-AI-slop repository governance and documentation skill for AI coding assistants. Audits, structures, and generates professional, production-grade GitHub repository files (README, CONTRIBUTING, SECURITY, LICENSE, ROADMAP, recipes) with zero buzzword filler."
-version: 1.10.0 # x-release-please-version
+version: 1.11.0 # x-release-please-version
 ---
 
 # well-document

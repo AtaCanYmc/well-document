@@ -4,7 +4,7 @@ description: >
   Audit, scaffold, and optimize GitHub Actions CI, Dependabot, auto-merge,
   Release Please, and pre-commit automation workflows. Use for /well-document-ci
   or when asked to optimize CI and repository automation.
-version: 1.10.0 # x-release-please-version
+version: 1.11.0 # x-release-please-version
 ---
 
 # well-document-ci
