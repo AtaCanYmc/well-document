@@ -10,6 +10,8 @@
 [![Release](https://img.shields.io/github/v/release/AtaCanYmc/well-document?sort=semver)](../../CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 
+[Web Sitesi](https://atacanymc.github.io/well-document/) · [Canlı Demo](https://atacanymc.github.io/well-document/#demo) · [Değişiklik Günlüğü](../../CHANGELOG.md)
+
 [English](../../README.md) | **Türkçe**
 
 </div>
@@ -54,6 +56,8 @@ flowchart LR
   - [Güncelleme](#güncelleme)
 - [Kullanım Senaryoları](#kullanım-senaryoları)
 - [Denetleyiciler ve CI Entegrasyonu](#denetleyiciler-ve-ci-entegrasyonu)
+- [Uyumluluk](#uyumluluk)
+- [Proje Web Sitesi](#proje-web-sitesi)
 - [Depo Mimarisi](#depo-mimarisi)
 - [Sıkça Sorulan Sorular](#sıkça-sorulan-sorular)
 - [Dokümantasyon](#dokümantasyon)
@@ -72,6 +76,8 @@ curl -fsSL https://raw.githubusercontent.com/AtaCanYmc/well-document/main/instal
 ```text
 /well-document-audit
 ```
+
+Hiçbir şey kurmadan anti-slop denetleyicisinin neyi işaretlediğini görmek için Markdown metnini [tarayıcı demosuna](https://atacanymc.github.io/well-document/#demo) yapıştırın. Demo, `scripts/verify-anti-slop.py` ile aynı kural listelerini kullanır.
 
 Denetleyicileri ajan olmadan, herhangi bir depoda doğrudan çalıştırın:
 
@@ -286,7 +292,7 @@ Yeniden kullanılabilir kapıyı herhangi bir depodan çağırın. Denetleyicile
 ```yaml
 jobs:
   docs:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0  # x-release-please-version
     with:
       paths: "README.md docs"
       strict: false
@@ -297,13 +303,40 @@ Ya da kancaları `.pre-commit-config.yaml` dosyasına ekleyin:
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
+    rev: v1.10.0  # x-release-please-version
     hooks:
       - id: well-document-anti-slop
       - id: well-document-grounding
 ```
 
 Yasaklı bir terimi bilerek alıntılamak için `<!-- well-document-ignore-line -->` kullanın ya da bloğu `<!-- well-document-disable -->` ve `<!-- well-document-enable -->` arasına alın. Ekibe özel ifadeleri `.well-document.json` dosyasına ekleyin. [Gelişmiş Tarifler](../recipes.md) tüm kapı girdilerini, önem düzeylerini ve çıkış kodlarını belgeler.
+
+---
+
+## Uyumluluk
+
+Her satır, CI'ın her pull request'te çalıştırdığı denetimi listeler. Bu tablonun dışında kalan her şey test edilmemiştir.
+
+| Bileşen | Gereksinim | CI'da test edilen |
+| :--- | :--- | :--- |
+| `scripts/` altındaki denetleyiciler | Python 3.8+ standart kütüphanesi | Ubuntu üzerinde Python 3.8, 3.11 ve 3.13 |
+| `install.sh` | POSIX `sh`, ayrıca `curl` ve `tar` ya da `git` | `shellcheck` ve geçici bir `$HOME` dizinine kurulum |
+| `install.ps1` | PowerShell | `windows-latest` üzerinde PowerShell 7 ile geçici bir profile kurulum |
+| Yeniden kullanılabilir kapı | GitHub tarafından barındırılan Ubuntu çalıştırıcısı | Bu depoya karşı `--strict` kipinde çalışır |
+| Web sitesi demosu | Unicode regex özellik kaçışlarını ve lookbehind desteğini sunan bir tarayıcı | Bulgular, Node.js 22 üzerinde Python denetleyicisiyle karşılaştırılır |
+
+---
+
+## Proje Web Sitesi
+
+[atacanymc.github.io/well-document](https://atacanymc.github.io/well-document/) adresindeki site, `.github/workflows/pages.yml` tarafından `site/` dizininden üretilir. `site/build.py`, kural listelerini `scripts/verify-anti-slop.py` içinden `rules.json` dosyasına aktarır; böylece demo CLI'dan sapamaz. `tests/test_site.py`, iki motoru bu depodaki her Markdown dosyasında çalıştırır ve satır, sütun, önem derecesi, kural veya mesajda herhangi bir fark olursa başarısız olur.
+
+Yerelde derleyip önizleyin:
+
+```bash
+python3 site/build.py _site
+python3 -m http.server --directory _site 8000
+```
 
 ---
 
@@ -321,6 +354,7 @@ Yasaklı bir terimi bilerek alıntılamak için `<!-- well-document-ignore-line 
 │   └── workflows/
 │       ├── ci.yml                   # Tests, installer smoke tests, version & translation checks
 │       ├── owner-auto-merge.yml     # Auto-merge for repository owner PRs
+│       ├── pages.yml                # Builds, tests, and deploys the website
 │       ├── release-please.yml       # CHANGELOG and version bumps
 │       └── well-document-gate.yml   # Reusable anti-slop, link & version gate
 ├── .pre-commit-hooks.yaml           # Pre-commit hooks (anti-slop, grounding, version sync)
@@ -337,13 +371,14 @@ Yasaklı bir terimi bilerek alıntılamak için `<!-- well-document-ignore-line 
 │   ├── sync-i18n.py                 # Translation scaffolder & parity auditor
 │   ├── verify-anti-slop.py          # Anti-slop linter
 │   └── verify-grounding.py          # Link, image & anchor validator
+├── site/                            # Website source, browser linter & build script
 ├── skills/
 │   ├── well-document/               # Primary skill, references & scoped README
 │   ├── well-document-audit/         # Read-only audit skill
 │   ├── well-document-ci/            # CI & automation skill
 │   ├── well-document-i18n/          # Translation sync skill
 │   └── well-document-release/       # Release readiness skill
-├── tests/                           # Stdlib unittest suite for scripts/
+├── tests/                           # Stdlib unittest suite for scripts/ and site/
 ├── install.ps1                      # Windows installer
 ├── install.sh                       # POSIX installer
 ├── package.json                     # Skills CLI & npm package manifest
@@ -375,6 +410,7 @@ Denetleyici alıntı ile kullanımı ayırt edemez. Bilinçli alıntıları `<!-
 
 ## Dokümantasyon
 
+- [Proje Web Sitesi](https://atacanymc.github.io/well-document/)
 - [Örnek Kullanımlar](../example-usages.md)
 - [Gelişmiş Tarifler](../recipes.md)
 - [Yetenek Dağıtımı README](../../skills/well-document/README.md)

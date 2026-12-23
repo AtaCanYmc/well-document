@@ -666,10 +666,10 @@ permissions:
 
 jobs:
   governance:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@v1.10.0  # x-release-please-version
     with:
       paths: "README.md docs"
-      tooling_ref: "main"
+      tooling_ref: "v1.10.0"  # x-release-please-version
 ```
 
 ### Input Selection Rules
@@ -711,7 +711,7 @@ Use `language: script` for stdlib-only Python scripts. `language: python` makes 
 ```yaml
 repos:
   - repo: https://github.com/AtaCanYmc/well-document
-    rev: main  # pin a release tag newer than v1.9.0 (earlier hooks need packaging)
+    rev: v1.10.0  # x-release-please-version
     hooks:
       - id: well-document-grounding
       - id: well-document-anti-slop

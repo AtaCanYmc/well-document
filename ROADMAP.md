@@ -59,6 +59,7 @@ This roadmap outlines the planned development phases, feature releases, and arch
 - [x] Pre-commit hooks switched to `language: script`, so they run without Python packaging.
 - [x] Reusable gate fetches linters at a pinned ref instead of an inline fallback.
 - [x] POSIX and PowerShell installers deploy all five skills and the bundled scripts, smoke-tested in CI.
+- [x] Project website on GitHub Pages with an in-browser linter that shares rule lists with `scripts/verify-anti-slop.py` and is tested against it.
 
 ---
 
