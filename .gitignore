@@ -86,3 +86,6 @@ pnpm-debug.log*
 *.ear
 .gradle/
 target/
+
+# Built website
+_site/
